@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Рубеж</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto+Condensed:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e6;--us:#5cc4ff;--them:#ff6242;--hot:#ffd23e;--panel:rgba(38,27,29,.86)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#d99a6c;color:var(--ink);font:16px/1.4 'Roboto Condensed',Arial Narrow,Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,.big{font-family:'Russo One',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 17px 'Roboto Condensed',Arial,sans-serif;color:inherit;border:0;border-radius:4px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}
+#top .big{font-size:28px;min-width:58px;text-align:center}
+#us{color:var(--us)}#them{color:var(--them)}
+.fl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:20px 'Russo One',sans-serif;background:rgba(30,22,24,.65);border:3px solid #ddd}
+#flags{display:flex;gap:8px}
+.mk{position:absolute;left:0;top:0;text-align:center;font-size:14px;will-change:transform}
+.mk .fl{width:30px;height:30px;font-size:16px;margin:auto}
+#map{position:absolute;left:14px;bottom:14px;width:170px;height:170px;border-radius:6px;background:#5b4a38}
+#ammo{position:absolute;right:20px;bottom:14px;text-align:right}
+#ammo .big{font-size:46px}#ammo small{font-size:22px}
+#hpw{position:absolute;left:198px;bottom:16px;width:190px}
+#hpw .big{font-size:30px}
+#bar{height:8px;background:rgba(0,0,0,.45)}#hp{height:100%;background:#fff}
+#feed{position:absolute;right:14px;top:14px;text-align:right;font-size:15px}
+#feed div{background:rgba(30,22,24,.55);padding:2px 8px;margin-bottom:3px;width:fit-content;margin-left:auto}
+#feed b.u{color:var(--us)}#feed b.t{color:var(--them)}
+#pts{position:absolute;left:50%;top:60%;transform:translateX(-50%);text-align:center;font-weight:600;font-size:18px}
+#use{position:absolute;left:50%;top:70%;transform:translateX(-50%);font-weight:600;font-size:20px;color:var(--hot);text-align:center}
+#cap{position:absolute;left:50%;top:66px;transform:translateX(-50%);text-align:center;width:220px;font-weight:600}
+#cap i{display:block;height:7px;background:rgba(0,0,0,.45);margin-top:4px}#cap i b{display:block;height:100%}
+#cross{position:absolute;left:50%;top:50%}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#dot{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ff3a28;box-shadow:0 0 6px #ff3a28}
+#hit{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse,transparent 45%,rgba(170,10,0,.75))}
+#dir{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px;opacity:0}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0 39vmin,#0b0808 39.6vmin)}
+#scope::before,#scope::after{content:'';position:absolute;background:#120c0c}
+#scope::before{left:50%;top:0;bottom:0;width:1.5px}#scope::after{top:50%;left:0;right:0;height:1.5px}
+#menu{position:fixed;inset:0;display:flex;align-items:stretch;overflow:auto;touch-action:auto;background:linear-gradient(90deg,rgba(38,24,28,.9) 0,rgba(38,24,28,.72) 400px,rgba(38,24,28,0) 720px)}
+#card{width:min(470px,100%);padding:max(20px,4vh) 28px;margin:auto 0;height:fit-content}
+#card h1{font-size:clamp(38px,7vw,52px)}
+#card p{margin:8px 0 16px;max-width:42ch}
+#card h2{font-size:18px;margin:16px 0 8px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#spawn{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row button{background:rgba(255,246,230,.13);padding:8px;line-height:1.2}
+.row button small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.row button.on{background:var(--ink);color:#2a1c1f}
+.row button:disabled{opacity:.35;cursor:default}
+#go{width:100%;margin-top:18px;position:sticky;bottom:12px;z-index:2;box-shadow:0 6px 18px rgba(20,10,12,.55);min-height:56px;font:24px 'Russo One',sans-serif;background:var(--hot);color:#2a1c1f}
+#go:disabled{background:#8b7c62}
+label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:120px}label input{flex:1;height:30px;accent-color:var(--hot);min-width:0}
+#net{border:1px solid rgba(255,246,230,.28);padding:0 14px 14px;margin-top:14px;border-radius:4px}#net [hidden]{display:none}
+#net input[type=text]{height:42px;padding:0 12px;background:rgba(255,246,230,.13);border:1px solid rgba(255,246,230,.3);border-radius:3px;color:inherit;font:inherit;font-size:17px;min-width:0;user-select:text}#net input::placeholder{color:rgba(255,246,230,.55)}#net input:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+#net button{min-height:42px;padding:0 14px;font-size:16px}#mk{width:100%;margin-top:10px}.join{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#code{text-transform:uppercase}#code::placeholder{text-transform:none}
+.codew{display:flex;align-items:center;gap:12px}.codew .big{font-size:32px;letter-spacing:.12em;color:var(--hot);flex:1;user-select:text}#plist{margin-top:6px;overflow-wrap:anywhere}.hint{font-size:14px;opacity:.85;margin:8px 0 0}#netmsg:not(:empty){margin-top:10px;color:#ffd98a}#nethost b{width:24px;text-align:right}
+#keys{font-size:15px;opacity:.9;margin-top:14px;line-height:1.6}
+#keys b{background:rgba(255,246,230,.17);padding:1px 6px;border-radius:3px;font-weight:600}
+#cred{margin-top:12px;font-size:14px}#cred a{color:var(--us)}#cred summary{cursor:pointer}
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);padding:16px;width:min(620px,94vw);display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#board td{line-height:1.25}
+#board td{line-height:1.25}
+#board td{line-height:1.25}
+#board td{line-height:1.25}
+#board td{line-height:1.25}
+#board table{width:100%;border-collapse:collapse;font-size:15px}#board td{padding:2px 4px}#board td+td{text-align:right}#board .me{color:var(--hot)}
+#touch{position:fixed;inset:0;touch-action:none}
+#touch button{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(38,27,29,.55);font-size:14px;padding:0}
+#stick{position:absolute;left:34px;bottom:40px;width:120px;height:120px;border-radius:50%;background:rgba(38,27,29,.35);border:2px solid rgba(255,255,255,.4)}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.6)}
+.touch #map{bottom:auto;top:10px;left:10px;width:100px;height:100px}.touch #hpw{left:10px;top:116px;bottom:auto;width:100px}.touch #ammo{bottom:auto;top:90px}.touch #ammo .big{font-size:30px}
+.touch #feed{top:130px}
+@media(max-width:640px){#hpw{width:110px}#top{gap:7px}#top .big{font-size:22px;min-width:40px}.fl{width:30px;height:30px;font-size:16px}#feed{top:60px;font-size:13px}#menu{background:rgba(38,24,28,.8)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="hurt"></div><div id="scope" hidden></div>
+  <div id="marks"></div>
+  <div id="top"><span class="big" id="us">200</span><div id="flags"></div><span class="big" id="them">200</span></div>
+  <div id="cap" hidden><span></span><i><b></b></i></div>
+  <div id="cross"></div><div id="dot" hidden></div>
+  <svg id="hit" viewBox="0 0 30 30" stroke-width="2.6"><path d="M3 3l7 7M27 3l-7 7M3 27l7-7M27 27l-7-7"/></svg>
+  <svg id="dir" viewBox="-120 -120 240 240"><path d="M-34 -102A108 108 0 0 1 34 -102" fill="none" stroke="#ff4a30" stroke-width="9"/></svg>
+  <div id="pts"></div><div id="use"></div><div id="feed"></div>
+  <canvas id="map" width="340" height="340"></canvas>
+  <div id="hpw"><span class="big" id="hpn">100</span><div id="bar"><div id="hp"></div></div></div>
+  <div id="ammo"><span id="wn"></span><br><span class="big" id="mag">30</span> <small id="res">120</small><br><span id="gren"></span></div>
+  <div id="board" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button data-k="fire" style="right:24px;bottom:96px;width:84px;height:84px;background:rgba(200,60,30,.6)">Огонь</button>
+  <button data-k="aim" style="right:122px;bottom:120px">Прицел</button>
+  <button data-k="jump" style="right:26px;bottom:22px">Прыжок</button>
+  <button data-k="reload" style="right:100px;bottom:42px">Заряд</button>
+  <button data-k="nade" style="right:172px;bottom:42px">HE</button>
+  <button data-k="smoke" style="right:244px;bottom:42px">Дым</button>
+  <button data-k="mag" id="magB" hidden style="right:270px;bottom:120px">Увел.</button>
+  <button data-k="swap" style="right:196px;bottom:120px">Смена</button>
+  <button data-k="use" id="useB" hidden style="right:24px;bottom:196px;background:rgba(220,170,30,.8)">Сесть</button>
+  <button data-k="pause" style="right:12px;top:12px;width:46px;height:46px">II</button>
+</div>
+<div id="menu"><div id="card">
+  <h1 id="ttl">Рубеж</h1>
+  <p id="sub">Большая карта с полями, лесом, рекой и деревнями, два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
+  <section id="net">
+    <h2>Игра с друзьями</h2>
+    <div id="netoff">
+      <label for="nick"><span>Ваше имя</span><input id="nick" type="text" maxlength="14" placeholder="Например, Сокол" autocomplete="off"></label>
+      <button id="mk" type="button">Создать комнату</button>
+      <div class="join"><input id="code" type="text" maxlength="7" placeholder="Код комнаты" aria-label="Код комнаты" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="jn" type="button">Войти по коду</button></div>
+    </div>
+    <div id="neton" hidden>
+      <div class="codew"><span>Код комнаты</span><b class="big" id="codeb"></b><button id="lv" type="button">Выйти</button></div>
+      <div id="plist"></div>
+    </div>
+    <div id="nethost" hidden>
+      <label for="bots1"><span>Боты у вас</span><input id="bots1" type="range" min="0" max="15" step="1"><b id="bots1n"></b></label>
+      <label for="bots2"><span>Боты у врага</span><input id="bots2" type="range" min="0" max="16" step="1"><b id="bots2n"></b></label>
+      <p class="hint">Бой идёт на вашем компьютере. Не закрывайте вкладку, пока друзья играют.</p>
+    </div>
+    <div id="netmsg" role="status"></div>
+  </section>
+  <h2>Класс</h2><div class="row" id="cls" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+  <h2>Оружие</h2><div class="row" id="prim" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+  <h2>Точка высадки</h2><div class="row" id="spawn"></div>
+  <h2>Карта</h2><div class="row" id="maps" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <h2>Сложность</h2><div class="row" id="diff"></div>
+  <button id="go" disabled>Загрузка…</button>
+  <label><span>Чувствительность</span><input id="sens" type="range" min="0.3" max="3" step="0.1" value="1"></label>
+  <label><span>Громкость</span><input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+  <div id="keys"><b>WASD</b> ходьба, <b>Shift</b> бег, <b>Пробел</b> прыжок, <b>C</b> присесть, <b>ЛКМ</b> огонь, <b>ПКМ</b> прицел, <b>F</b> увеличитель на МК-18, <b>R</b> перезарядка, <b>G</b> граната HE, <b>T</b> дым, <b>1</b> <b>2</b> оружие, <b>E</b> сесть в технику и выйти, <b>Tab</b> счёт, <b>Esc</b> пауза</div>
+  <details id="cred"><summary>Авторы моделей</summary><p>Модели с Sketchfab по лицензии <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, изменены для игры: <a href="https://sketchfab.com/3d-models/abandoned-building-shop-old-house-0ed14367314946b298d9a58db66da040">Abandoned Building Shop</a>, YadroGames; <a href="https://sketchfab.com/3d-models/old-wooden-barn-house-4-3366ee69c2dd4908a99f386e07faa1d6">Old Wooden Barn</a>, Blenderust; <a href="https://sketchfab.com/3d-models/old-house-wooden-9e85d8f480a542d79ca42444e93e13fa">Old House wooden</a>, wagnerlima07; <a href="https://sketchfab.com/3d-models/polygonal-modern-weapons-collection-1-a35fc24f512e448ebed403beffe09c0d">Polygonal Modern Weapons Collection 1</a>, Aligned Games; <a href="https://sketchfab.com/3d-models/soldier-character-dc88bfc47861426e8132b7b8d5174b48">Soldier Character</a> <a href="https://sketchfab.com/3d-models/sh-60b-seahawk-helicopter-558373489bc145e292342efbe4b982ed">SH-60B Seahawk</a> и <a href="https://sketchfab.com/3d-models/general-dynamics-m1a2-abrams-main-battle-tank-10a16c96ca8b4ebc855915f5d5202046">M1A2 Abrams</a>, Muhamad Mirza Arrafi; <a href="https://sketchfab.com/3d-models/asset-map-type-battlefield-v-60bff01e7fd349749f312bb3ab986e20">Asset-Map Type Battlefield V</a>, Max.</p></details>
+</div></div>
+<script>self.RUBEZH_WS=1</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
