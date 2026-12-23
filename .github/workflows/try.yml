@@ -1,7 +1,7 @@
 name: try-apk
 on:
   push:
-    paths: ['public/rubezh.apk', '.github/workflows/try.yml']
+    paths: ['public/rubezh.apk', 'android/try.sh']
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --verbose --print-certs public/rubezh.apk
+      - run: for i in $(seq 40); do curl -s https://rubezh-pcft.onrender.com/sw.js | grep -q 'k > 4' && break; sleep 10; done
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
