@@ -568,9 +568,9 @@ const clear = (a, b, ...ign) => { if (clouds.length && foggy(a, b)) return false
 const clear0 = (a, b) => { tmp.subVectors(b, a); const L = tmp.length(); return !castWorld(a, tmp.divideScalar(L).clone(), L - .1); };
 
 /* ---------- bot navigation: distance fields to each flag, three lanes ---------- */
-const PARK = [[3, -17, 4.2], [0, 18, 6], [14, 11, 5.5], [-8, -25, 4], [13, -9.5, 3.6]]; // the player's own vehicles stand here
+const PARK = { 1: [[3, -17, 4.2], [0, 18, 6], [14, 11, 5.5], [-8, -25, 4], [13, -9.5, 3.6]], 2: [[-9, -34, 4.2], [0, 18, 6], [14, 11, 5.5], [-8, -25, 4], [13, -9.5, 3.6]] }; // the player's own vehicles stand here
 const CS = BIG ? 2 : 1, NG = BIG ? 500 : 226, N0 = BIG ? -500 : -113, free = new Uint8Array(NG * NG), freeG = free, cell = (x, z) => clamp(Math.floor((x - N0) / CS), 0, NG - 1) + clamp(Math.floor((z - N0) / CS), 0, NG - 1) * NG;
-for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const x = N0 + (i + .5) * CS, z = N0 + (j + .5) * CS, h = height(x, z); free[i + j * NG] = PARK.every(p => Math.hypot(x - BASE[1].x - p[0], z - BASE[1].z - p[1]) > p[2]) && Math.max(Math.abs(x), Math.abs(z)) < HALF - 2 && !overlap(x, h + .45, z, BIG ? .95 : .5, h + 1.7, () => true) ? 1 : 0; }
+for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const x = N0 + (i + .5) * CS, z = N0 + (j + .5) * CS, h = height(x, z); free[i + j * NG] = [1, 2].every(t => PARK[t].every(p => Math.hypot(x - BASE[t].x - p[0] * (3 - 2 * t), z - BASE[t].z - p[1] * (3 - 2 * t)) > p[2])) && Math.max(Math.abs(x), Math.abs(z)) < HALF - 2 && !overlap(x, h + .45, z, BIG ? .95 : .5, h + 1.7, () => true) ? 1 : 0; }
 const NB = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 const wide = new Uint8Array(NG * NG), speedy = new Uint8Array(NG * NG);
 if (BIG) for (let j = 2; j < NG - 2; j++) for (let i = 2; i < NG - 2; i++) { const k = i + j * NG, x = N0 + (i + .5) * CS, z = N0 + (j + .5) * CS, d = FM.roadD(x, z), rv = FM.riverD(x, z); speedy[k] = d < 2.6 ? 1 : 0; if (rv < 13) wide[k] = d < 1.7 ? 1 : 0; else wide[k] = free[k] && free[k + 1] && free[k - 1] && free[k + NG] && free[k - NG] && (d < 3 || FM.trenchD(x, z) > 3.6) ? 1 : 0; }
@@ -719,15 +719,15 @@ for (const k in GUN) {
 
 /* ---------- soldiers ---------- */
 const NAMES0 = { 1: ['Сокол', 'Ветер', 'Гром', 'Барс', 'Кедр', 'Штиль', 'Рысь', 'Стриж', 'Беркут', 'Буран', 'Лис'], 2: ['Шакал', 'Кобра', 'Ворон', 'Клык', 'Скорпион', 'Пепел', 'Тень', 'Гвоздь', 'Коршун', 'Мороз', 'Гюрза', 'Штык'] };
-const MEN = { 1: new THREE.MeshStandardMaterial({ map: TEX.soldier, color: new THREE.Color(1.5, 1.8, 2.2), roughness: .9 }), 2: new THREE.MeshStandardMaterial({ map: TEX.soldier, color: new THREE.Color(2.5, 1.6, .95), roughness: .9 }) };
+const MEN = { 1: new THREE.MeshStandardMaterial({ map: TEX.soldier, color: new THREE.Color(1.05, 1.75, 3.3), roughness: .9 }), 2: new THREE.MeshStandardMaterial({ map: TEX.soldier, color: new THREE.Color(3.6, 1.25, .95), roughness: .9 }) };
 const JOINTS = [[0, 0, 0], [.09, .85, 0], [-.09, .85, 0], [.13, .51, 0], [-.13, .51, 0], [0, 1.53, 0]];
 function rigged(team) {
   const bones = JOINTS.map(p => { const b = new THREE.Bone(); b.position.set(...p); return b; });
   for (const [c, p] of [[1, 0], [2, 0], [3, 1], [4, 2], [5, 0]]) { bones[c].position.sub(V(...JOINTS[p])); bones[p].add(bones[c]); }
   const m = new THREE.SkinnedMesh(GEOM.soldier, MEN[team]); m.add(bones[0]); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(bones)); m.boundingSphere = new THREE.Sphere(V(0, 1, 0), 1.4); m.castShadow = true; return { m, bones };
 }
-const markTex = tex(64, (g, s) => { g.clearRect(0, 0, s, s); g.fillStyle = '#5cc4ff'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(12, 16); g.lineTo(52, 16); g.lineTo(32, 48); g.closePath(); g.stroke(); g.fill(); });
-const markMat = new THREE.SpriteMaterial({ map: markTex, depthTest: false, sizeAttenuation: false, fog: false });
+const markPic = c => tex(64, (g, s) => { g.clearRect(0, 0, s, s); g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(12, 16); g.lineTo(52, 16); g.lineTo(32, 48); g.closePath(); g.stroke(); g.fill(); });
+const [markMat, markMat2] = ['#5cc4ff', '#ff6242'].map(c => new THREE.SpriteMaterial({ map: markPic(c), depthTest: false, sizeAttenuation: false, fog: false }));
 const NAMES = BIG ? { 1: [...NAMES0[1], 'Ястреб', 'Дуб', 'Туман', 'Искра'], 2: [...NAMES0[2], 'Полоз', 'Дым', 'Волк', 'Град'] } : NAMES0;
 const soldiers = [], CANOPY = new THREE.SphereGeometry(2.3, 14, 6, 0, 6.2832, 0, 1.25).scale(1, .75, 1);
 class Soldier {
@@ -736,7 +736,7 @@ class Soldier {
     if (!me) {
       const g = this.g = new THREE.Group(), r = this.r = new THREE.Group(); g.add(r); const k = rigged(team); this.body = k.m; this.bones = k.bones;
       this.gunMesh = new THREE.Mesh(GEO.carbine.geo, gunMat); this.gunMesh.position.set(.09, 1.32, -.42); r.add(this.body, this.gunMesh); this.gunMesh.castShadow = true;
-      if (team === 1) { const m = this.mark = new THREE.Sprite(markMat); m.scale.setScalar(.022); m.position.y = 2.15; m.renderOrder = 9; g.add(m); }
+      { const m = this.mk = new THREE.Sprite(markMat); if (team === 1) this.mark = m; m.visible = false; m.scale.setScalar(.022); m.position.y = 2.15; m.renderOrder = 9; g.add(m); }
       const c = this.canopy = new THREE.Mesh(CANOPY, new THREE.MeshStandardMaterial({ color: team === 1 ? '#c9d6c0' : '#d8b48a', side: THREE.DoubleSide, roughness: 1 })); c.position.y = 4.2; c.visible = false; c.castShadow = true; g.add(c); scene.add(g); g.visible = false;
     }
     soldiers.push(this);
@@ -837,10 +837,10 @@ function playerShot() {
   me.shown = now; P.hid = false; g.ammo--; P.cool = 60 / g.rpm; const mv = Math.hypot(me.vel.x, me.vel.z), sp = lerp(g.spread * (P.crouch ? .7 : 1) * (1 + mv * .13), g.aim * (lensActive ? .5 : 1), P.ads) + P.bloom * (1 - P.ads * .75) + (me.ground ? 0 : .04);
   const a = rnd(6.283), r = Math.sqrt(Math.random()) * sp, d = V(Math.cos(a) * r, Math.sin(a) * r, -1).normalize().applyEuler(camera.rotation), o = camera.position.clone();
   const w = castWorld(o, d, 260); let best = w ? w.t : 260, who = null;
-  for (const s of soldiers) if (s.alive && s.team !== 1) { const h = rayMan(o, d, s, best); if (h && h.t < best) { best = h.t; who = { s, head: h.head }; } }
+  for (const s of soldiers) if (s.alive && s.team !== me.team) { const h = rayMan(o, d, s, best); if (h && h.t < best) { best = h.t; who = { s, head: h.head }; } }
   const e = o.clone().addScaledVector(d, best), mz = V(.12 * (1 - P.ads), -.1, -.9).applyEuler(camera.rotation).add(o); tracer(mz, e);
   if (who) { impact(e, d.clone().negate(), 'flesh'); const fall = g.k === 'sniper' ? 1 : clamp(1.15 - best / 180, .6, 1); hurt(who.s, g.dmg * fall * (who.head ? 2.2 : 1), me, g.name, who.head, me.pos); }
-  else if (w) { impact(e, w.n, w.box.kind); if (w.box.barrel) hitBarrel(w.box.barrel, g.dmg, me); else if (w.box.veh) { if (w.box.veh.team !== 1) hurtVeh(w.box.veh, g.dmg * ({ truck: .5, jet: .4, heli: .4, apc: .07, car: .16 }[w.box.veh.kind] || 0), me); } else hole(e, w.n); }
+  else if (w) { impact(e, w.n, w.box.kind); if (w.box.barrel) hitBarrel(w.box.barrel, g.dmg, me); else if (w.box.veh) { if (w.box.veh.team !== me.team) hurtVeh(w.box.veh, g.dmg * ({ truck: .5, jet: .4, heli: .4, apc: .07, car: .16 }[w.box.veh.kind] || 0), me); } else hole(e, w.n); }
   P.pitch += g.kick * rnd(.8, 1.2) * (P.crouch ? .75 : 1); P.yaw += g.kick * rnd(-.45, .45); P.rk = Math.min(1, P.rk + (g.k === 'sniper' ? 1 : .55)); P.bloom = Math.min(.03, P.bloom + .0035);
   const f = vmGuns[g.k].userData.flash; f.visible = true; f.rotation.z = rnd(6); f.scale.setScalar(rnd(.7, 1.3)); P.flash = .035; flash.position.copy(mz); flash.intensity = 26; burst(...g.snd.slice(0, 3), 0, 'lowpass', g.snd[3]); burst(.18, 900, .45);
   if (!g.quiet) me.shown = now; if (g.k === 'sniper') setTimeout(() => burst(.16, 1900, .08, .1, 'bandpass'), 450);
@@ -883,7 +883,7 @@ function hurtVeh(v, d, by) {
   if (NET.host && by) ev('x', S(by), vehicles.indexOf(v));
   if (by) { by.score += 250; if (by.me) points(250, v.name + (v.air ? ' сбит' : ' подбит')); } explode(p, by, 150, 9, 0, 'Взрыв техники'); explode(p.clone().add(V(rnd(-1, 1), 1, rnd(-1, 1))), by, 0, 1, 0); v.paint(true);
 }
-const nearVeh = () => { let b = null, bd = 99; for (const v of vehicles) { const d = v.pos.distanceTo(me.pos); if (v.team === 1 && !v.dead && !v.hidden && !v.fly && (!v.driver || (NET.on && v.seats > 1)) && d < v.reach + 2.2 && d < bd && (v.empty || v.seats > 1)) { b = v; bd = d; } } return b; };
+const nearVeh = () => { let b = null, bd = 99; for (const v of vehicles) { const d = v.pos.distanceTo(me.pos); if (v.team === me.team && !v.dead && !v.hidden && !v.fly && (!v.driver || (NET.on && v.seats > 1)) && d < v.reach + 2.2 && d < bd && (v.empty || v.seats > 1)) { b = v; bd = d; } } return b; };
 const boarders = v => soldiers.filter(s => s.board === v).length, atHome = v => Math.hypot(v.pos.x - v.home[0], v.pos.z - v.home[1]) < 7;
 const wanted = team => vehicles.some(v => v.team === team && !v.mine && v.empty && !v.dead && !v.riders.length && atHome(v) && !boarders(v));
 function useVeh() {
@@ -1049,7 +1049,7 @@ class Heli extends Vehicle {
 }
 for (const t of [1, 2]) {
   const k = t === 1 ? 1 : -1, at0 = (x, z) => [BASE[t].x + x * k, BASE[t].z + z * k, -k * Math.PI / 2];
-  if (t === 1) { new Tank(1, at0(3, -17), true); new Jet(1, at0(0, 18), true); new Heli(1, at0(17, 11), true); new Tank(1, at0(-8, -25), true, APC); new Tank(1, at0(13, -9.5), true, CAR); new Tank(1, at0(-9, -34), false); } else new Tank(2, at0(3, -17), false);
+  if (t === 1) { new Tank(1, at0(3, -17), true); new Jet(1, at0(0, 18), true); new Heli(1, at0(17, 11), true); new Tank(1, at0(-8, -25), true, APC); new Tank(1, at0(13, -9.5), true, CAR); new Tank(1, at0(-9, -34), false); } else { new Tank(2, at0(3, -17), false); new Jet(2, at0(0, 18), true); new Heli(2, at0(17, 11), true); new Tank(2, at0(-8, -25), true, APC); new Tank(2, at0(13, -9.5), true, CAR); new Tank(2, at0(-9, -34), true); }
   new Tank(t, at0(2, 37), false, CAR); new Jet(t, at0(0, 28), false); new Heli(t, at0(25, -20), false); new Tank(t, at0(5, -25), false, TRUCK); new Tank(t, at0(3, -33), false, APC);
 }
 for (const v of vehicles) v.sync();
@@ -1062,21 +1062,22 @@ $('cross').innerHTML = '<i></i><i></i><i></i><i></i>';
 const TC = { 0: '#eee', 1: '#5cc4ff', 2: '#ff6242' };
 function feed(a, how, b, head) { const d = document.createElement('div'), n = (s, t) => { const e = document.createElement('b'); e.className = s.team === 1 ? 'u' : 't'; e.textContent = s.name; d.append(e, t || ''); }; if (a) n(a, ` › ${how}${head ? ', в голову' : ''} › `); else d.append(how + ' › '); n(b); $('feed').prepend(d); while ($('feed').children.length > 5) $('feed').lastChild.remove(); setTimeout(() => d.remove(), 6000); }
 let ptsT; function points(n, text) { const d = document.createElement('div'); d.textContent = `${text} +${n}`; $('pts').prepend(d); while ($('pts').children.length > 3) $('pts').lastChild.remove(); clearTimeout(ptsT); ptsT = setTimeout(() => $('pts').textContent = '', 2600); }
-function save() { try { localStorage.rubezh = JSON.stringify({ v: 9, gfx: saved.gfx, pad: saved.pad, padOp: saved.padOp, name: saved.name, join: saved.join, b1: saved.b1, b2: saved.b2, map: saved.map || MAP, diff, klass, guns: chosen, sens: $('sens').value, vol: $('vol').value }); } catch { } }
+function save() { try { localStorage.rubezh = JSON.stringify({ v: 9, team: saved.team, gfx: saved.gfx, pad: saved.pad, padOp: saved.padOp, name: saved.name, join: saved.join, b1: saved.b1, b2: saved.b2, map: saved.map || MAP, diff, klass, guns: chosen, sens: $('sens').value, vol: $('vol').value }); } catch { } }
 if (saved.sens) $('sens').value = saved.sens; if (saved.vol) $('vol').value = saved.vol;
 $('sens').oninput = save; $('vol').oninput = () => { if (master) master.gain.value = +$('vol').value; save(); };
 function menu() {
   const pickOne = (el, list, on, set) => { el.innerHTML = list.map(([k, t, s, off]) => `<button data-v="${k}" class="${k === on ? 'on' : ''}" ${off ? 'disabled' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button>`).join(''); for (const b of el.children) b.onclick = () => { set(b.dataset.v); save(); menu(); }; };
-  if (dest !== 'base' && FLAGS.find(f => f.id === dest).own !== 1) dest = 'base';
+  if (dest !== 'base' && FLAGS.find(f => f.id === dest).own !== me.team) dest = 'base';
+  pickOne($('team'), [['1', 'Синие', ''], ['2', 'Красные', '']], String(NET.guest ? saved.team || 1 : me.team), v => myTeam(+v));
   pickOne($('cls'), Object.entries(CLASS).map(([k, c]) => [k, c.name, c.info]), klass, v => klass = v);
   pickOne($('prim'), CLASS[klass].guns.map(k => [k, GUN[k].name, `урон ${GUN[k].dmg}, магазин ${GUN[k].mag}`]), mainGun(), v => chosen[klass] = v);
-  pickOne($('spawn'), [['base', 'База', ''], ...FLAGS.map(f => [f.id, f.id, f.name, f.own !== 1])], dest, v => dest = v);
+  pickOne($('spawn'), [['base', 'База', ''], ...FLAGS.map(f => [f.id, f.id, f.name, f.own !== me.team])], dest, v => dest = v);
   if (BIG) $('spawn').style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))';
   pickOne($('maps'), Object.entries(MAPS).map(([k, t]) => [k, t, k === MAP ? 'сейчас' : NET.on ? 'сначала выйдите' : 'бой начнётся заново', NET.on && k !== MAP]), MAP, v => { if (v !== MAP) { saved.map = v; save(); location.reload(); } });
   pickOne($('gfx'), [['auto', 'Авто', auto ? GFX[gfx].name.toLowerCase() : ''], ...Object.entries(GFX).map(([k, g]) => [k, g.name, ''])], auto ? 'auto' : gfx, v => { auto = v === 'auto'; saved.gfx = v; setGfx(auto ? isTouch ? 'mid' : 'high' : v); });
   pickOne($('diff'), Object.entries(DIFF).map(([k, d]) => [k, d.name, '', NET.guest]), diff, v => diff = v);
   const wait = !me.alive && started && !over && me.respawn > 0, g = $('go'); g.disabled = wait || (NET.guest && (over || NET.slot < 1)); g.textContent = NET.guest && NET.slot < 1 ? 'Подключаюсь…' : NET.guest && over ? 'Ждём нового боя' : over ? 'Новый бой' : me.alive ? 'Продолжить' : wait ? `Высадка через ${Math.ceil(me.respawn)}` : 'В бой';
-  if (over) { $('ttl').textContent = tickets[1] > tickets[2] ? 'Победа' : 'Поражение'; $('sub').textContent = `Подкрепления: ${Math.ceil(tickets[1])} против ${Math.ceil(tickets[2])}. Ваш счёт: ${me.score}, убийств ${me.kills}, смертей ${me.deaths}.`; }
+  if (over) { $('ttl').textContent = tickets[me.team] > tickets[3 - me.team] ? 'Победа' : 'Поражение'; $('sub').textContent = `Подкрепления: ${Math.ceil(tickets[me.team])} против ${Math.ceil(tickets[3 - me.team])}. Ваш счёт: ${me.score}, убийств ${me.kills}, смертей ${me.deaths}.`; }
   else if (started && !me.alive) { $('ttl').textContent = 'Вы погибли'; $('sub').textContent = killer ? `Вас убил ${killer.name}. Выберите класс и точку высадки.` : 'Выберите класс и точку высадки.'; }
   else if (started) { $('ttl').textContent = 'Пауза'; $('sub').textContent = (NET.on ? 'Бой в комнате не останавливается. ' : '') + 'Класс и точка высадки сменятся после следующей гибели.'; }
 }
@@ -1086,7 +1087,7 @@ function lock() { if (isTouch) return; try { const p = canvas.requestPointerLock
 $('go').onclick = () => {
   audio(); if (NET.guest && (over || NET.slot < 1)) return; if (over) { reset(); started = false; }
   if (!started) { started = true; for (const s of soldiers) if (!s.me && !s.off && !s.net) s.spawn(spot(BASE[s.team].x, BASE[s.team].z, 1, 11)); }
-  if (!me.alive) { const f = FLAGS.find(f => f.id === dest); const p = f ? spot(f.x, f.z, 7, 14) : spot(BASE[1].x, BASE[1].z, 1, 8); me.spawn(p); const t = f ? FLAGS.reduce((a, b) => b !== f && (a === null || Math.hypot(b.x - f.x, b.z - f.z) < Math.hypot(a.x - f.x, a.z - f.z)) ? b : a, null) : BIG ? FLAGS[0] : FLAGS[1]; P.yaw = Math.atan2(-(t.x - p.x), -(t.z - p.z)); P.pitch = 0; P.hurt = 0; arm(); }
+  if (!me.alive) { const f = FLAGS.find(f => f.id === dest); const p = f ? spot(f.x, f.z, 7, 14) : spot(BASE[me.team].x, BASE[me.team].z, 1, 8); me.spawn(p); const t = f ? FLAGS.reduce((a, b) => b !== f && (a === null || Math.hypot(b.x - f.x, b.z - f.z) < Math.hypot(a.x - f.x, a.z - f.z)) ? b : a, null) : BIG ? FLAGS[me.team === 1 ? 0 : 4] : FLAGS[1]; P.yaw = Math.atan2(-(t.x - p.x), -(t.z - p.z)); P.pitch = 0; P.hurt = 0; arm(); }
   playing = true; paused = false; $('menu').hidden = true; $('hud').hidden = false; if (isTouch) { $('touch').hidden = false; $('touch').classList.add('on'); document.body.classList.add('touch'); bigScreen(); padPlace(); } lock();
 };
 document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === canvas; if (locked && !l && playing) openMenu(); locked = l; if (l) noLock = false; });
@@ -1143,7 +1144,7 @@ function bigScreen() { // sideways and without browser bars, where the phone all
   try { const r = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); r?.then(() => screen.orientation?.lock?.('landscape')).catch(() => { }); } catch { }
 }
 function nearFoe() { // slow the finger a little when the sight is on a visible enemy
-  const f = V(0, 0, -1).applyEuler(camera.rotation), e = camera.position; for (const s of soldiers) { if (!s.alive || s.team === 1 || s.veh) continue; const d = V(s.pos.x - e.x, s.pos.y + 1.2 - e.y, s.pos.z - e.z), L = d.length(); if (L < 90 && d.dot(f) / L > Math.cos(clamp(1.1 / L, .02, .12)) && clear(e, V(s.pos.x, s.pos.y + 1.2, s.pos.z))) return true; } return false;
+  const f = V(0, 0, -1).applyEuler(camera.rotation), e = camera.position; for (const s of soldiers) { if (!s.alive || s.team === me.team || s.veh) continue; const d = V(s.pos.x - e.x, s.pos.y + 1.2 - e.y, s.pos.z - e.z), L = d.length(); if (L < 90 && d.dot(f) / L > Math.cos(clamp(1.1 / L, .02, .12)) && clear(e, V(s.pos.x, s.pos.y + 1.2, s.pos.z))) return true; } return false;
 }
 const mapC = $('map').getContext('2d'), mapBg = document.createElement('canvas'); const MK = BIG ? 1.5 : 3; mapBg.width = mapBg.height = 2 * HALF * MK;
 { const g = mapBg.getContext('2d'), k = MK; if (BIG) { g.drawImage(TEX.field.image, 0, 0, 1500, 1500); g.strokeStyle = '#4b7f90'; g.lineWidth = 11; g.lineJoin = 'round'; g.beginPath(); for (const [x, z] of riverLine) g.lineTo((x + HALF) * k, (z + HALF) * k); g.stroke(); } else {
@@ -1153,8 +1154,8 @@ function drawMap() {
   const g = mapC, k = MK, s = 1.25; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#6d5a3c'; g.fillRect(0, 0, 340, 340); g.translate(170, 170); g.rotate(P.yaw); g.scale(s, s); g.translate(-(me.pos.x + HALF) * k, -(me.pos.z + HALF) * k); g.drawImage(mapBg, 0, 0);
   const dot = (x, z, c, r) => { g.fillStyle = c; g.beginPath(); g.arc((x + HALF) * k, (z + HALF) * k, r, 0, 7); g.fill(); };
   for (const f of FLAGS) { g.strokeStyle = TC[f.own]; g.lineWidth = 3; g.beginPath(); g.arc((f.x + HALF) * k, (f.z + HALF) * k, f.r * k, 0, 7); g.stroke(); }
-  for (const q of soldiers) if (q.alive && !q.me && (q.team === 1 || now - (q.shown ?? -9) < 2)) dot(q.pos.x, q.pos.z, TC[q.team], 5);
-  for (const v of vehicles) if (!v.dead && !v.hidden && (v.team === 1 || now - (v.shown ?? -9) < 4)) { g.save(); g.translate((v.pos.x + HALF) * k, (v.pos.z + HALF) * k); g.rotate(-v.yaw); g.fillStyle = TC[v.team]; if (!v.air) g.fillRect(-6, -10, 12, 20); else { g.beginPath(); g.moveTo(0, -14); g.lineTo(11, 9); g.lineTo(-11, 9); g.fill(); } g.restore(); }
+  for (const q of soldiers) if (q.alive && !q.me && (q.team === me.team || now - (q.shown ?? -9) < 2)) dot(q.pos.x, q.pos.z, TC[q.team], 5);
+  for (const v of vehicles) if (!v.dead && !v.hidden && (v.team === me.team || now - (v.shown ?? -9) < 4)) { g.save(); g.translate((v.pos.x + HALF) * k, (v.pos.z + HALF) * k); g.rotate(-v.yaw); g.fillStyle = TC[v.team]; if (!v.air) g.fillRect(-6, -10, 12, 20); else { g.beginPath(); g.moveTo(0, -14); g.lineTo(11, 9); g.lineTo(-11, 9); g.fill(); } g.restore(); }
   g.setTransform(1, 0, 0, 1, 170, 170); g.font = '24px "Russo One",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const f of FLAGS) { const dx = (f.x - me.pos.x) * k * s, dz = (f.z - me.pos.z) * k * s, c = Math.cos(P.yaw), n = Math.sin(P.yaw); let x = dx * c - dz * n, y = dx * n + dz * c; const m = Math.max(Math.abs(x), Math.abs(y)) / 150; if (m > 1) { x /= m; y /= m; } g.fillStyle = 'rgba(30,22,24,.75)'; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); g.fillStyle = TC[f.own]; g.fillText(f.id, x, y + 1); }
   g.fillStyle = '#fff'; g.strokeStyle = '#2a1c1f'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.stroke(); g.fill();
@@ -1166,7 +1167,7 @@ function hud(dt) {
     const c = f.own ? TC[f.own] : '#eee', a = $('f' + f.id), m = $('m' + f.id); a.style.borderColor = a.style.color = c; const p = tmp.set(f.x, 5, f.z).project(camera), ok = p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1 && P.ads < .6; m.style.display = ok ? '' : 'none';
     if (ok) { m.style.transform = `translate(${(p.x + 1) / 2 * innerWidth}px,${(1 - p.y) / 2 * innerHeight}px) translate(-50%,-50%)`; m.firstChild.style.borderColor = m.firstChild.style.color = c; m.lastChild.textContent = Math.round(Math.hypot(f.x - me.pos.x, f.z - me.pos.z)) + ' м'; }
   }
-  const f = me.alive && FLAGS.find(f => Math.hypot(f.x - me.pos.x, f.z - me.pos.z) < f.r); $('cap').hidden = !f; if (f) { const full = f.own === 1 && f.cap >= 1, el = $('cap'); el.firstElementChild.textContent = full ? `${f.name}: точка ваша` : f.n1 && f.n2 ? `${f.name}: идёт бой` : f.n1 > f.n2 ? `${f.name}: захват` : f.name; const b = el.querySelector('b'); b.style.width = Math.abs(f.cap) * 100 + '%'; b.style.background = f.cap > 0 ? TC[1] : TC[2]; }
+  const f = me.alive && FLAGS.find(f => Math.hypot(f.x - me.pos.x, f.z - me.pos.z) < f.r); $('cap').hidden = !f; if (f) { const n1 = me.team === 1 ? f.n1 : f.n2, n2 = me.team === 1 ? f.n2 : f.n1, full = f.own === me.team && Math.abs(f.cap) >= 1, el = $('cap'); el.firstElementChild.textContent = full ? `${f.name}: точка ваша` : n1 && n2 ? `${f.name}: идёт бой` : n1 > n2 ? `${f.name}: захват` : f.name; const b = el.querySelector('b'); b.style.width = Math.abs(f.cap) * 100 + '%'; b.style.background = f.cap > 0 ? TC[1] : TC[2]; }
   $('hpn').textContent = Math.ceil(me.hp); $('hp').style.width = me.hp + '%'; $('hp').style.background = me.hp < 35 ? '#ff6242' : '#fff';
   if (g) { $('wn').textContent = P.reload > 0 ? 'Перезарядка' : g.name; $('mag').textContent = g.ammo; $('res').textContent = g.res; $('gren').textContent = `${g.mag2 ? (isTouch ? '' : 'F: увеличитель, ') : ''}HE: ${P.nades}, дым: ${P.smokes}`; $('magB').hidden = !editing && (!g.mag2 || !!me.veh); }
   const vh = me.alive && me.veh; if (vh) { const w = vh.weapons[vh.sel]; $('wn').textContent = vh.name + ': ' + w.name; $('mag').textContent = w.cool > .3 && w.big ? '…' : w.big && w.n !== undefined ? w.n : '∞'; $('res').textContent = ''; $('gren').textContent = vh.driver === me ? vh.hint : 'ЛКМ пулемёт, E выйти'; if (vh.driver !== me) $('wn').textContent = vh.name + ': вы пассажир'; if (vh.driver !== me) $('mag').textContent = '∞'; $('hpn').textContent = Math.ceil(vh.hp / vh.max * 100) + '%'; $('hp').style.width = vh.hp / vh.max * 100 + '%'; }
@@ -1175,7 +1176,7 @@ function hud(dt) {
   if (!cr.hidden && g) { const s = 5 + (g.spread * (1 + Math.hypot(me.vel.x, me.vel.z) * .13) + P.bloom) * innerHeight * .55, L = 9; [[-s - L, -1, L, 2], [s, -1, L, 2], [-1, -s - L, 2, L], [-1, s, 2, L]].forEach((q, i) => cr.children[i].style.cssText = `left:${q[0]}px;top:${q[1]}px;width:${q[2]}px;height:${q[3]}px`); }
   P.hurt = Math.max(0, (P.hurt || 0) - dt * .7); $('hurt').style.opacity = Math.max(P.hurt, me.alive ? (me.hp < 40 ? (40 - me.hp) / 55 : 0) : .8); P.dirT = (P.dirT || 0) - dt; $('dir').style.opacity = clamp(P.dirT, 0, 1); if (P.dirT > 0) $('dir').style.transform = `rotate(${wrap(P.yaw - P.dirA)}rad)`;
   P.hitT = (P.hitT || 0) - dt; if (P.hitT <= 0) $('hit').style.opacity = 0;
-  const bd = $('board'); if (!!key.Tab === bd.hidden) { bd.hidden = !key.Tab; } if (key.Tab && (hudT -= dt) < 0) { hudT = .4; bd.innerHTML = [1, 2].map(t => `<div><h2 style="color:${TC[t]}">${t === 1 ? 'Свои' : 'Противник'}</h2><table><tr><td>Боец</td><td>У</td><td>С</td><td>Очки</td></tr>${soldiers.filter(s => s.team === t && !s.off).sort((a, b) => b.score - a.score).map(s => `<tr class="${s.me ? 'me' : ''}"><td>${s.name.replace(/[<>&"]/g, '')}</td><td>${s.kills}</td><td>${s.deaths}</td><td>${s.score}</td></tr>`).join('')}</table></div>`).join(''); }
+  const bd = $('board'); if (!!key.Tab === bd.hidden) { bd.hidden = !key.Tab; } if (key.Tab && (hudT -= dt) < 0) { hudT = .4; bd.innerHTML = [1, 2].map(t => `<div><h2 style="color:${TC[t]}">${t === 1 ? 'Синие' : 'Красные'}${t === me.team ? ', ваши' : ''}</h2><table><tr><td>Боец</td><td>У</td><td>С</td><td>Очки</td></tr>${soldiers.filter(s => s.team === t && !s.off).sort((a, b) => b.score - a.score).map(s => `<tr class="${s.me ? 'me' : ''}"><td>${s.name.replace(/[<>&"]/g, '')}</td><td>${s.kills}</td><td>${s.deaths}</td><td>${s.score}</td></tr>`).join('')}</table></div>`).join(''); }
   if ((P.mapT = (P.mapT || 0) - dt) < 0) { P.mapT = .05; drawMap(); }
 }
 
@@ -1201,7 +1202,7 @@ function flags(dt) {
     if (!NET.guest) { f.n1 = f.n2 = 0; for (const s of soldiers) if (s.alive && s.pos.y < 12 && Math.hypot(s.pos.x - f.x, s.pos.z - f.z) < f.r) s.team === 1 ? f.n1++ : f.n2++;
     const d = clamp(f.n1 - f.n2, -3, 3), was = f.own; if (d && !(f.n1 && f.n2 && Math.abs(d) < 1)) f.cap = clamp(f.cap + d * dt * .05 * (Math.abs(d) === 1 ? 1.6 : 1), -1, 1);
     if (f.cap >= 1) f.own = 1; else if (f.cap <= -1) f.own = 2; else if ((f.own === 1 && f.cap <= 0) || (f.own === 2 && f.cap >= 0)) f.own = 0;
-    if (f.own !== was && f.own) { for (const s of soldiers) if (s.alive && s.team === f.own && Math.hypot(s.pos.x - f.x, s.pos.z - f.z) < f.r) { s.score += 200; if (s.me) points(200, `Точка ${f.id} захвачена`); } beep(f.own === 1 ? 880 : 330, .12, .3, 'triangle'); } }
+    if (f.own !== was && f.own) { for (const s of soldiers) if (s.alive && s.team === f.own && Math.hypot(s.pos.x - f.x, s.pos.z - f.z) < f.r) { s.score += 200; if (s.me) points(200, `Точка ${f.id} захвачена`); } beep(f.own === me.team ? 880 : 330, .12, .3, 'triangle'); } }
     if (f.own) own[f.own]++; f.cloth.material.color.set(TC[f.own]); f.cloth.position.y = lerp(2.2, 7.1, Math.abs(f.cap)); const p = f.cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(x * 2.6 - now * 5) * .13 * x); } p.needsUpdate = true;
   }
   if (NET.guest) return;
@@ -1259,7 +1260,7 @@ function lods(dt) { // simpler models far away
 function render() { if (Q.every > 1 && ++shTick % Q.every === 0) renderer.shadowMap.needsUpdate = true; if (lensActive && vm.visible) renderLens(); renderer.clear(); renderer.render(scene, camera); if (vm.visible) { renderer.clearDepth(); renderer.render(gunScene, gunCam); } }
 let last = 0, slow = 0, frames = 0, manual = false;
 /* ---------- online: one player's browser runs the battle, the others mirror it ---------- */
-const VER = 1, HZ = .085, GK = Object.keys(GUN), CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CI = Object.fromEntries([...CH].map((c, i) => [c, i]));
+const VER = 2, HZ = .085, GK = Object.keys(GUN), CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CI = Object.fromEntries([...CH].map((c, i) => [c, i]));
 const enc = (v, n) => { v = clamp(Math.round(v) || 0, 0, 64 ** n - 1); let s = ''; while (n--) { s = CH[v & 63] + s; v = Math.floor(v / 64); } return s; };
 const dec = (s, i, n) => { let v = 0; for (let k = 0; k < n; k++) v = v * 64 + (CI[s[i + k]] ?? 0); return v; };
 const e3 = v => enc((v + 700) * 180, 3), d3 = (s, i) => dec(s, i, 3) / 180 - 700, eP = p => e3(p.x) + e3(p.y) + e3(p.z), dP = (s, i) => V(d3(s, i), d3(s, i + 3), d3(s, i + 6)), eA = a => enc((wrap(a || 0) + Math.PI) / 6.28319 * 4095, 2), dA = (s, i) => dec(s, i, 2) / 4095 * 6.28319 - Math.PI;
@@ -1267,10 +1268,17 @@ const cleanName = n => String(n ?? '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim(
 const near2 = a => a.toArray().map(v => Math.round(v * 100) / 100), team1 = soldiers.filter(s => s.team === 1).length;
 const L = id => id === 0 ? (NET.guest ? soldiers[NET.slot] : me) : id === NET.slot && NET.guest ? me : soldiers[id] || null; // network number -> local soldier
 const S = s => !s || s.id === undefined ? 63 : !NET.guest ? s.id : s.me ? NET.slot : s.id === NET.slot ? 0 : s.id;
-soldiers.forEach((s, i) => { s.id = i; s.bn = s.name; });
+soldiers.forEach((s, i) => { s.id = i; s.bn = s.name; s.bt = s.team; });
 function ev(...a) { if (!NET.on) return; NET.evs.push({ t: performance.now(), a: [++NET.seq, ...a] }); }
 function shotEv(a, b) { if (!NET.on || NET.replay || !NET.by || NET.guest && !NET.by.me) return; const by = NET.by; NET.shots.push(eP(a) + eP(b) + enc(S(by), 1) + enc(NET.gun ?? (by.me ? GK.indexOf(cur()?.k) : GK.indexOf(by.gun)), 1)); NET.shotSeq++; if (NET.shots.length > 44) NET.shots.shift(); }
-function tag(s, text) { if (s.tagText === text) return; s.tagText = text; if (s.tag) { s.g.remove(s.tag); s.tag.material.map.dispose(); s.tag.material.dispose(); s.tag = null; } if (!text || !s.g) return; const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d'); g.font = '600 30px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(20,16,20,.8)'; g.strokeText(text, 128, 35); g.fillStyle = '#ffe27a'; g.fillText(text, 128, 35); const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false, fog: false })); m.scale.set(.27, .0506, 1); m.position.y = 2.42; m.renderOrder = 9; s.g.add(m); s.tag = m; }
+function tag(s, text) { if (s.tagText === text) return; s.tagText = text; if (s.tag) { s.g.remove(s.tag); s.tag.material.map.dispose(); s.tag.material.dispose(); s.tag = null; } if (!text || !s.g) return; const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d'); g.font = '600 30px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(20,16,20,.8)'; g.strokeText(text, 128, 35); g.fillStyle = '#ffe27a'; g.fillText(text, 128, 35); const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false, fog: false })); m.scale.set(.27, .0506, 1); m.position.y = 2.42; m.renderOrder = 9; m.visible = s.team === me.team; s.g.add(m); s.tag = m; }
+function setTeam(s, t) { s.team = t; if (s.g) { s.body.material = MEN[t]; s.canopy.material.color.set(t === 1 ? '#c9d6c0' : '#d8b48a'); } }
+function sides() { // marks and names are shown over the soldiers of your own team only
+  for (const s of soldiers) { if (s.me) continue; const t = NET.guest && s.id === NET.slot ? NET.hostTeam || 1 : s.bt; if (s.team !== t) setTeam(s, t); const own = s.team === me.team; s.mk.material = me.team === 1 ? markMat : markMat2; s.mk.visible = own && s.alive; s.mark = own ? s.mk : null; if (s.tag) s.tag.visible = own; }
+}
+function myTeam(t) { // take a side; in a room the host seats you there
+  saved.team = t; save(); if (NET.guest) return; if (me.team === t) return; const v = me.veh; if (v?.driver === me) { v.driver = null; if (v.fly) v.abandoned = true; } me.veh = null; me.chute = false; me.team = t; me.alive = false; me.respawn = 0; deadT = 0; killer = null; dest = 'base'; sides(); if (playing) openMenu(); netUi();
+}
 function pose(s, dt, sp, cr) { // legs of a soldier whose moves come over the network
   s.phase += sp * dt * 2.1; const b = s.bones, w = Math.sin(s.phase) * Math.min(sp * .19, .85), c = Math.cos(s.phase) * Math.min(sp * .22, 1); b[1].rotation.x = w + (cr ? .95 : 0); b[2].rotation.x = -w + (cr ? .95 : 0); b[3].rotation.x = -Math.max(0, c) - (cr ? 1.7 : .06); b[4].rotation.x = -Math.max(0, -c) - (cr ? 1.7 : .06); s.r.position.y = cr ? -.36 : -Math.abs(w) * .06; s.r.rotation.x = 0;
 }
@@ -1297,11 +1305,12 @@ const pack = lim => { const t = performance.now(); NET.evs = NET.evs.filter(e =>
 function roster() { // who is a friend, who is a bot, who sits this one out
   let a = 0, b = 0; for (const s of soldiers) { if (s.me) continue; const on = s.net ? true : s.team === 1 ? a++ < NET.b1 : b++ < NET.b2; if (on === !s.off) continue; s.off = !on; if (s.off) { if (s.veh) { const v = s.veh; v.riders = v.riders.filter(q => q !== s); if (v.driver === s) v.driver = null; if (!v.riders.length) { v.manned = false; v.crew = v.ghost; } else v.crew = v.riders[0]; } s.veh = s.board = null; s.alive = false; s.g.visible = false; } else { s.alive = false; s.fall = 9; s.respawn = rnd(.2, 2); } }
 }
-function seat(p) { const free = soldiers.filter(s => s.team === 1 && !s.me && !s.net), s = free.reverse().find(s => s.off) || free[0]; if (!s) return; s.off = true; if (s.veh) { const v = s.veh; v.riders = v.riders.filter(q => q !== s); if (!v.riders.length) { v.manned = false; v.crew = v.ghost; } else v.crew = v.riders[0]; } Object.assign(s, { net: { peer: p.peer }, off: false, veh: null, board: null, alive: false, fall: 9, life: -1, hp: 0, it: 0, kills: 0, deaths: 0, score: 0, target: null }); s.g.visible = false; s.canopy.visible = false; roster(); netUi(); return s; }
+const wants = q => q?.tm === 2 ? 2 : 1;
+function seat(p) { const w = wants(p.presence), free = soldiers.filter(s => s.team === w && !s.me && !s.net), s = free.reverse().find(s => s.off) || free[0]; if (!s) return; s.off = true; if (s.veh) { const v = s.veh; v.riders = v.riders.filter(q => q !== s); if (!v.riders.length) { v.manned = false; v.crew = v.ghost; } else v.crew = v.riders[0]; } Object.assign(s, { net: { peer: p.peer }, off: false, veh: null, board: null, alive: false, fall: 9, life: -1, hp: 0, it: 0, kills: 0, deaths: 0, score: 0, target: null }); s.g.visible = false; s.canopy.visible = false; roster(); netUi(); return s; }
 function unseat(s) { if (s.veh?.driver === s) { s.veh.driver = null; if (s.veh.fly) s.veh.abandoned = true; } s.net = null; s.name = s.bn; tag(s, ''); s.veh = null; s.alive = false; s.g.visible = false; s.off = true; s.hid = s.cr = false; s.r.position.y = 0; roster(); netUi(); }
 function hostIn() {
   const t = performance.now(); for (const p of NET.room.peers()) {
-    if (p.sameTab || p.kind !== 'viewer') continue; const q = p.presence; if (!q || q.h || typeof q.q !== 'string') continue; let s = soldiers.find(s => s.net?.peer === p.peer) || seat(p); if (!s) continue; const st = s.net; st.seen = t; if (st.last === q) continue; st.last = q;
+    if (p.sameTab || p.kind !== 'viewer') continue; const q = p.presence; if (!q || q.h || typeof q.q !== 'string') continue; let s = soldiers.find(s => s.net?.peer === p.peer); if (s && s.team !== wants(q) && soldiers.some(o => o.team !== s.team && !o.me && !o.net)) { unseat(s); s = null; } s ||= seat(p); if (!s) continue; const st = s.net; st.seen = t; if (st.last === q) continue; st.last = q;
     const n = cleanName(q.n); if (s.name !== n) { s.name = n; tag(s, n); netUi(); } const a = q.q; if (a.length < 16) continue; const fl = dec(a, 11, 2); st.s = { p: dP(a, 0), yaw: dA(a, 9), alive: fl & 1, cr: !!(fl & 2), chute: !!(fl & 4), hid: !!(fl & 8), drv: !!(fl & 16), gun: dec(a, 13, 1), life: dec(a, 14, 1), veh: dec(a, 15, 1) }; st.w = typeof q.w === 'string' && q.w.length >= VL ? decV(q.w, 0) : null;
     if (st.s.alive && st.s.life !== s.life && !over) { s.life = st.s.life; s.alive = true; s.hp = 100; s.since = 9; s.it = 0; s.fall = 0; s.veh = null; s.r.rotation.set(0, 0, 0); if (s.mark) s.mark.visible = true; }
     if (s.alive && st.s.life === s.life) { glide(s, st.s.p, 14); setGun(s, st.s.gun); s.cr = st.s.cr; s.hid = st.s.hid; if (st.w && s.veh?.driver === s) takeV(s.veh, st.w); }
@@ -1311,7 +1320,7 @@ function hostIn() {
 }
 function guestDid(s, e) { // what a friend's browser says he did; never trusted beyond what a player can do
   const [k, a, b, c, d, f] = e;
-  if (k === 'h') { const q = L(num(a, 0, 63)); if (q && s.life >= 0 && (q !== s || c === 'Падение')) hurt(q, num(b, 0, 250), s, String(c).slice(0, 24), !!d, s.pos.clone()); }
+  if (k === 'h') { const q = L(num(a, 0, 63)); if (q && s.life >= 0 && (q === s ? c === 'Падение' : q.team !== s.team)) hurt(q, num(b, 0, 250), s, String(c).slice(0, 24), !!d, s.pos.clone()); }
   else if (k === 'v') { const v = vehicles[num(a, 0, 63)]; if (v && (v.team !== s.team || v.driver === s)) hurtVeh(v, num(b, 0, v.driver === s ? 9999 : 60), v.driver === s ? null : s); }
   else if (k === 'o') { const q = barrels[num(a, 0, 999)]; if (q) hitBarrel(q, num(b, 0, 100), s); }
   else if (k === 'l' && SHELL[a]) { if (s.alive || s.fall < 1) launch(vec(b), vec(c).clampLength(1, 240), s, a, vehicles[d]); }
@@ -1326,7 +1335,7 @@ function netMan(s, dt) { // a friend on the host's field
 }
 function hostOut() {
   let a = '', v = ''; for (const s of soldiers) { const ride = s.veh && !(s.g && s.g.visible && !s.net), p = ride || !s.g || !s.veh ? s.pos : s.g.position, fl = (s.alive ? 1 : 0) | (s.me ? P.crouch : s.cr) << 1 | (s.chute ? 4 : 0) | (ride ? 8 : 0) | (s.off ? 16 : 0) | (s.veh && !ride ? 32 : 0); a += eP(p) + eA(s.me ? P.yaw : s.yaw) + enc(fl, 2) + enc(Math.max(0, GK.indexOf(s.me ? cur()?.k : s.gun)), 1) + enc(s.alive ? Math.max(1, s.hp * .63) : 0, 1) + enc(s.life ?? 0, 1); }
-  for (const q of vehicles) v += encV(q); NET.n++; const o = { h: VER, map: MAP, s: a, v, f: FLAGS.map(f => enc((f.cap + 1) * 31.5, 1) + f.own + enc(f.n1 || 0, 1) + enc(f.n2 || 0, 1)).join(''), k: [Math.ceil(tickets[1]), Math.ceil(tickets[2]), over ? 1 : 0, NET.ep], e: pack(820), t: [NET.shotSeq - NET.shots.length, NET.shots.join('')], p: [[0, me.name, ''], ...soldiers.filter(s => s.net).map(s => [s.id, s.name, s.net.peer])] };
+  for (const q of vehicles) v += encV(q); NET.n++; const o = { h: VER, map: MAP, s: a, v, f: FLAGS.map(f => enc((f.cap + 1) * 31.5, 1) + f.own + enc(f.n1 || 0, 1) + enc(f.n2 || 0, 1)).join(''), k: [Math.ceil(tickets[1]), Math.ceil(tickets[2]), over ? 1 : 0, NET.ep], e: pack(820), t: [NET.shotSeq - NET.shots.length, NET.shots.join('')], p: [[0, me.name, '', me.team], ...soldiers.filter(s => s.net).map(s => [s.id, s.name, s.net.peer])] };
   const B1 = Math.max(0, NET.brk.length - 14); o.b = [B1, NET.brk.slice(B1).join('')]; if (NET.n % 5 === 0) { NET.pg = NET.pg * 30 < NET.brk.length - 30 ? NET.pg + 1 : 0; o.bh = [NET.pg * 30, NET.brk.slice(NET.pg * 30, NET.pg * 30 + 30).join('')]; } if (NET.n % 9 === 0) { o.c = soldiers.map(s => enc(s.kills, 2) + enc(s.deaths, 2) + enc(s.score, 3)).join(''); o.r = barrels.map(b => b.box.dead ? 1 : 0).join(''); }
   if (NET.epS !== NET.ep) { NET.epS = NET.ep; o.bh = [0, '']; NET.pg = 0; }
   if (JSON.stringify(o).length > 2900) o.t = [NET.shotSeq - Math.min(16, NET.shots.length), NET.shots.slice(-16).join('')]; // stay under the size limit
@@ -1338,8 +1347,8 @@ function guestIn() {
   const t = performance.now(), ps = NET.room.peers(), h = ps.find(p => p.peer === NET.hostPeer) || (!NET.hostPeer && ps.find(p => !p.sameTab && p.presence?.h)); if (!h) { if (NET.hostPeer && t - NET.seen > 6000) netStop('Хозяин вышел из комнаты.'); return; } NET.hostPeer = h.peer; NET.seen = t; const q = h.presence, st = NET.st; if (st.last === q || !q.h) return; st.last = q;
   if (q.h !== VER) return netStop('У вас и у друга разные версии игры. Обновите страницу оба.'); if (q.map !== MAP) { if (!MAPS[q.map]) return netStop('Карта комнаты не найдена.'); saved.map = q.map; saved.join = { code: NET.code, t: Date.now() }; save(); netMsg('Загружаю карту комнаты…'); NET.on = false; setTimeout(() => location.reload(), 300); return; }
   if (!NET.my) NET.my = ps.find(p => p.sameTab)?.peer; const mine = (Array.isArray(q.p) ? q.p : []).find(e => e[2] === NET.my); if (!mine) { netMsg('Ждём место в отряде…'); return; }
-  if (NET.slot !== mine[0]) { NET.slot = num(mine[0], 1, team1 - 1); netMsg(''); fresh(); menu(); }
-  const names = new Map(q.p.map(e => [e[0], cleanName(e[1])])); for (let i = 0; i < soldiers.length; i++) { const s = L(i), n = names.get(i); if (s.me) continue; s.name = n || soldiers[i].bn; tag(s, n || ''); } const key2 = [...names.values()].join(); if (NET.names !== key2) { NET.names = key2; NET.list = [...names.values()]; netUi(); }
+  const ht = q.p[0]?.[3] === 2 ? 2 : 1; if (NET.slot !== mine[0]) { NET.slot = num(mine[0], 1, soldiers.length - 1); NET.hostTeam = ht; me.team = soldiers[NET.slot].bt; dest = 'base'; killer = null; for (const s of soldiers) if (!s.me) s.it = 0; netMsg(''); fresh(); sides(); NET.names = null; menu(); } else if (ht !== NET.hostTeam) { NET.hostTeam = ht; sides(); NET.names = null; }
+  const names = new Map(q.p.map(e => [e[0], cleanName(e[1])])); for (let i = 0; i < soldiers.length; i++) { const s = L(i), n = names.get(i); if (s.me) continue; s.name = n || soldiers[i].bn; tag(s, n || ''); } const key2 = [...names.values()].join(); if (NET.names !== key2) { NET.names = key2; NET.list = [...names].map(([i, n]) => [n + (i === NET.slot ? ' (вы)' : ''), i ? soldiers[i].bt : ht]); netUi(); }
   if (Array.isArray(q.k)) { if (NET.ep !== q.k[3]) { if (NET.ep !== null) fresh(); NET.ep = q.k[3]; menu(); } tickets = { 1: num(q.k[0], 0, 999), 2: num(q.k[1], 0, 999) }; if (q.k[2] && !over) { over = true; openMenu(); } else if (!q.k[2] && over) { over = false; menu(); } }
   const a = q.s; if (typeof a === 'string') for (let i = 0; i < soldiers.length && (i + 1) * 16 <= a.length; i++) { const o = i * 16, s = L(i), fl = dec(a, o + 11, 2), hp = dec(a, o + 14, 1) / .63, life = dec(a, o + 15, 1);
     if (s.me) { if (me.alive && life === NET.life) { if (!(fl & 1)) guestDie(); else { if (hp < me.hp - 2) { P.hurt = Math.min(1, (P.hurt || 0) + (me.hp - hp) / 45); burst(.3, 500, .12); shake = Math.max(shake, .22); } me.hp = hp; } } continue; }
@@ -1347,7 +1356,7 @@ function guestIn() {
   if (typeof q.v === 'string') vehicles.forEach((v, i) => { if ((i + 1) * VL > q.v.length) return; const w = decV(q.v, i * VL), dead = !!(w.fl & 1); v.hp = w.hp * v.max; v.hidden = !!(w.fl & 2); v.g.visible = !v.hidden; if (dead !== !!v.dead) { v.dead = dead; v.paint(dead); if (!dead) { v.it = 0; v.fly = false; } }
     if (me.veh === v && v.driver === me && !dead) { if (w.drv !== NET.slot) { v.bad = (v.bad || 0) + 1; if (v.bad > 22) { v.bad = 0; v.driver = w.drv < 63 ? L(w.drv) : null; v.manned = !!(w.fl & 8); } } else v.bad = 0; return; }
     v.manned = !!(w.fl & 8); v.driver = w.drv < 63 && w.drv !== NET.slot ? L(w.drv) : null; takeV(v, w); });
-  if (typeof q.f === 'string') FLAGS.forEach((f, i) => { const o = i * 4, own = +q.f[o + 1] || 0; f.cap = dec(q.f, o, 1) / 31.5 - 1; f.n1 = dec(q.f, o + 2, 1); f.n2 = dec(q.f, o + 3, 1); if (own !== f.own) { if (own) { beep(own === 1 ? 880 : 330, .12, .3, 'triangle'); if (own === 1 && me.alive && Math.hypot(me.pos.x - f.x, me.pos.z - f.z) < f.r) points(200, `Точка ${f.id} захвачена`); } f.own = own; if (!playing) menu(); } });
+  if (typeof q.f === 'string') FLAGS.forEach((f, i) => { const o = i * 4, own = +q.f[o + 1] || 0; f.cap = dec(q.f, o, 1) / 31.5 - 1; f.n1 = dec(q.f, o + 2, 1); f.n2 = dec(q.f, o + 3, 1); if (own !== f.own) { if (own) { beep(own === me.team ? 880 : 330, .12, .3, 'triangle'); if (own === me.team && me.alive && Math.hypot(me.pos.x - f.x, me.pos.z - f.z) < f.r) points(200, `Точка ${f.id} захвачена`); } f.own = own; if (!playing) menu(); } });
   for (const [b, quiet] of [[q.b, 0], [q.bh, 1]]) if (Array.isArray(b) && typeof b[1] === 'string') for (let i = 0; (i + 1) * 10 <= b[1].length; i++) { const n = b[0] + i; if (NET.done.has(n)) continue; NET.done.add(n); NET.quiet = quiet; breakAt(dP(b[1], i * 10), dec(b[1], i * 10 + 9, 1) / 20); NET.quiet = 0; }
   if (typeof q.c === 'string') soldiers.forEach((_, i) => { const s = L(i), o = i * 7; s.kills = dec(q.c, o, 2); s.deaths = dec(q.c, o + 2, 2); s.score = dec(q.c, o + 4, 3); }); if (typeof q.r === 'string') barrels.forEach((b, i) => { const d = q.r[i] === '1'; if (d !== !!b.box.dead) { b.box.dead = d; b.o.visible = !d; } });
   NET.replay = 1; try { eventsIn(st, q.e, hostSaid); shotsIn(st, q.t); } finally { NET.replay = 0; }
@@ -1370,7 +1379,7 @@ function guestSim(dt) {
 }
 function guestOut() {
   const vi = me.veh ? vehicles.indexOf(me.veh) : 63, d = me.veh && me.veh.driver === me, fl = (me.alive ? 1 : 0) | (P.crouch ? 2 : 0) | (me.chute ? 4 : 0) | (P.hid ? 8 : 0) | (d ? 16 : 0);
-  NET.room.presence({ n: me.name, q: eP(me.pos) + eA(P.yaw) + enc(fl, 2) + enc(Math.max(0, GK.indexOf(cur()?.k)), 1) + enc(NET.life, 1) + enc(vi, 1), w: d ? encV(me.veh) : null, e: pack(1500), t: [NET.shotSeq - NET.shots.length, NET.shots.join('')] }).catch(netErr);
+  NET.room.presence({ n: me.name, tm: saved.team === 2 ? 2 : 1, q: eP(me.pos) + eA(P.yaw) + enc(fl, 2) + enc(Math.max(0, GK.indexOf(cur()?.k)), 1) + enc(NET.life, 1) + enc(vi, 1), w: d ? encV(me.veh) : null, e: pack(1500), t: [NET.shotSeq - NET.shots.length, NET.shots.join('')] }).catch(netErr);
 }
 
 /* --- rooms --- */
@@ -1388,17 +1397,17 @@ async function enter(code, host) {
   if (NET.on || NET.busy) return; NET.busy = true; me.name = saved.name = cleanName($('nick').value); $('nick').value = me.name; save(); netMsg('Подключаюсь…');
   try {
     const r = await Promise.race([getLobby(), new Promise(f => setTimeout(() => f(null), 20000))]); if (!r) { lobby = null; throw { m: 'Комнаты здесь не работают: вы открыли игру по общей ссылке. Попросите друга пригласить вас по почте и откройте игру из письма.' }; }
-    const room = await r.join('rubezh-' + code.toLowerCase()); Object.assign(NET, { room, code, host, guest: !host, slot: host ? 0 : -1, seq: 0, evs: [], shots: [], shotSeq: 0, brk: [], done: new Set(), pg: 0, n: 0, ep: host ? Date.now() % 1e6 : null, st: {}, hostPeer: null, my: null, seen: performance.now(), names: '', list: [me.name], life: 0, out: 0, killer: null });
-    if (host) { NET.on = true; reset(); roster(); started = true; paused = false; playing = false; for (const s of soldiers) if (!s.me && !s.off) s.spawn(spot(BASE[s.team].x, BASE[s.team].z, 1, 11)); netMsg(''); }
-    else { const t = performance.now(); room.presence({ n: me.name, q: '' }).catch(() => { }); while (!room.peers().some(p => !p.sameTab && p.presence?.h)) { if (performance.now() - t > 9000) { room.leave().catch(() => { }); NET.guest = false; throw { m: 'Комната не найдена. Проверьте код. Друг должен держать игру открытой.' }; } await new Promise(f => setTimeout(f, 200)); } NET.on = true; started = true; paused = false; playing = false; for (const s of soldiers) if (!s.me) { s.alive = false; s.g.visible = false; s.it = 0; s.fall = 9; } fresh(); }
+    const room = await r.join('rubezh-' + code.toLowerCase()); Object.assign(NET, { room, code, host, guest: !host, slot: host ? 0 : -1, seq: 0, evs: [], shots: [], shotSeq: 0, brk: [], done: new Set(), pg: 0, n: 0, ep: host ? Date.now() % 1e6 : null, st: {}, hostPeer: null, my: null, seen: performance.now(), names: '', list: [[me.name + ' (вы)', me.team]], life: 0, hostTeam: 1, out: 0, killer: null });
+    if (host) { NET.on = true; reset(); sides(); roster(); started = true; paused = false; playing = false; for (const s of soldiers) if (!s.me && !s.off) s.spawn(spot(BASE[s.team].x, BASE[s.team].z, 1, 11)); netMsg(''); }
+    else { const t = performance.now(); room.presence({ n: me.name, tm: saved.team === 2 ? 2 : 1, q: '' }).catch(() => { }); while (!room.peers().some(p => !p.sameTab && p.presence?.h)) { if (performance.now() - t > 9000) { room.leave().catch(() => { }); NET.guest = false; throw { m: 'Комната не найдена. Проверьте код. Друг должен держать игру открытой.' }; } await new Promise(f => setTimeout(f, 200)); } NET.on = true; started = true; paused = false; playing = false; for (const s of soldiers) if (!s.me) { s.alive = false; s.g.visible = false; s.it = 0; s.fall = 9; } fresh(); }
   } catch (e) { NET.on = NET.host = NET.guest = false; me.name = 'Вы'; netMsg(e?.m || 'Не получилось подключиться. Попробуйте ещё раз.'); }
   NET.busy = false; netUi(); menu();
 }
 function netStop(msg = '') {
-  if (!NET.on) return; const r = NET.room; NET.on = NET.host = NET.guest = false; r.leave().catch(() => { }); for (const s of soldiers) { if (s.net) s.net = null; s.off = false; s.name = s.bn; s.cr = s.hid = s.ride = s.sit = false; s.life = undefined; s.it = 0; tag(s, ''); if (s.g) { s.r.position.y = 0; s.canopy.visible = false; } } for (const v of vehicles) { v.it = 0; v.rb = v.w = null; } reset(); started = false; paused = true; playing = false; openMenu(); $('hud').hidden = true; netMsg(msg); netUi(); menu();
+  if (!NET.on) return; const r = NET.room; NET.on = NET.host = NET.guest = false; r.leave().catch(() => { }); for (const s of soldiers) { if (s.net) s.net = null; s.off = false; s.name = s.bn; s.cr = s.hid = s.ride = s.sit = false; s.life = undefined; s.it = 0; tag(s, ''); if (s.g) { s.r.position.y = 0; s.canopy.visible = false; } } for (const v of vehicles) { v.it = 0; v.rb = v.w = null; } reset(); started = false; paused = true; playing = false; sides(); openMenu(); $('hud').hidden = true; netMsg(msg); netUi(); menu();
 }
 function netUi() {
-  $('netoff').hidden = NET.on; $('neton').hidden = !NET.on; $('nethost').hidden = !NET.host; if (!NET.on) return; $('codeb').textContent = NET.code; const l = NET.host ? [me.name + ' (вы)', ...soldiers.filter(s => s.net).map(s => s.name)] : NET.list; $('plist').textContent = `В комнате ${l.length}: ${l.join(', ')}`;
+  $('netoff').hidden = NET.on; $('neton').hidden = !NET.on; $('nethost').hidden = !NET.host; if (!NET.on) return; $('codeb').textContent = NET.code; const l = NET.host ? [[me.name + ' (вы)', me.team], ...soldiers.filter(s => s.net).map(s => [s.name, s.team])] : NET.list; for (const t of [1, 2]) { const n = l.filter(e => e[1] === t).map(e => e[0]); $('pl' + t).textContent = `${t === 1 ? 'Синие' : 'Красные'}: ${n.length ? n.join(', ') : 'только боты'}`; }
 }
 function netTick(dt) { if (!NET.on) return; NET.host ? hostIn() : guestIn(); if (!NET.on) return; if ((NET.out -= dt) <= 0) { NET.out = HZ; NET.host ? hostOut() : guestOut(); } }
 {
@@ -1414,7 +1423,7 @@ function netTick(dt) { if (!NET.on) return; NET.host ? hostIn() : guestIn(); if 
 
 function step(dt) { if (!paused || !started) now += dt; netTick(dt); if (started && !paused && !(NET.on && over)) sim(dt); if (!paused || !started) effects(dt); view(dt); if (started) hud(dt); }
 function loop(t) { if (manual) return; requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = clamp(raw, .001, .05); step(dt); render(); if (raw < .5) { slow += raw; if (++frames === 60) { if (auto && slow / 60 > .027) { const m = Math.min(dpr(), isTouch ? 1.3 : .8); if (gfx !== 'low') setGfx(gfx === 'high' ? 'mid' : 'low'); else if (ratio > m) { ratio = Math.max(m, ratio * .87); resize(); } } slow = frames = 0; } } }
-setGfx(gfx); menu();
+if (saved.team === 2) me.team = 2; sides(); setGfx(gfx); menu();
 if (self.RUBEZH_WS) { // the game's own site: an Android app file, or an app icon from the browser elsewhere
   const box = $('getapp'), b = $('getbtn'), t = $('gettxt'), ua = navigator.userAgent, droid = /Android/.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), has = /RubezhApp/.test(ua) || navigator.standalone || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app'); let ask = self.RUBEZH_ASK || null;
   box.hidden = has; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { b.hidden = true; t.textContent = 'Готово. Значок «Рубеж» появится среди приложений.'; });

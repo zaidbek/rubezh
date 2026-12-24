@@ -63,7 +63,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 #net{border:1px solid rgba(255,246,230,.28);padding:0 14px 14px;margin-top:14px;border-radius:4px}#net [hidden]{display:none}
 #net input[type=text]{height:42px;padding:0 12px;background:rgba(255,246,230,.13);border:1px solid rgba(255,246,230,.3);border-radius:3px;color:inherit;font:inherit;font-size:17px;min-width:0;user-select:text}#net input::placeholder{color:rgba(255,246,230,.55)}#net input:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
 #net button{min-height:42px;padding:0 14px;font-size:16px}#mk{width:100%;margin-top:10px}.join{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#code{text-transform:uppercase}#code::placeholder{text-transform:none}
-.codew{display:flex;align-items:center;gap:12px}.codew .big{font-size:32px;letter-spacing:.12em;color:var(--hot);flex:1;user-select:text}#plist{margin-top:6px;overflow-wrap:anywhere}.hint{font-size:14px;opacity:.85;margin:8px 0 0}#netmsg:not(:empty){margin-top:10px;color:#ffd98a}#nethost b{width:24px;text-align:right}
+.codew{display:flex;align-items:center;gap:12px}.codew .big{font-size:32px;letter-spacing:.12em;color:var(--hot);flex:1;user-select:text}#pl1{color:var(--us)}#pl2{color:#ff8a70}#plist{margin-top:6px;overflow-wrap:anywhere}.hint{font-size:14px;opacity:.85;margin:8px 0 0}#netmsg:not(:empty){margin-top:10px;color:#ffd98a}#nethost b{width:24px;text-align:right}
 #keys{font-size:15px;opacity:.9;margin-top:14px;line-height:1.6}
 #keys b{background:rgba(255,246,230,.17);padding:1px 6px;border-radius:3px;font-weight:600}
 #cred{margin-top:12px;font-size:14px}#cred a{color:var(--us)}#cred summary{cursor:pointer}
@@ -83,7 +83,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 .drive [data-k=reload],.drive [data-k=smoke]{display:none}.drive [data-k=nade],.drive [data-k=aim]{border-color:var(--hot)}
 #touch.edit{background:rgba(20,14,16,.55);z-index:5}#touch.edit>button{display:block!important}#touch.edit .sel{outline:3px solid var(--hot);outline-offset:3px;opacity:1}
 #padbar{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(330px,60vw);background:var(--panel);padding:8px 14px 12px;border-radius:6px;font-size:15px;touch-action:auto;z-index:2}#padbar p{margin:0}#padbar b{color:var(--hot)}#padbar label{margin-top:4px}#padbar label span{width:80px}#padbar div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#padbar button{background:rgba(255,246,230,.18)}#padbar #padok{background:var(--hot);color:#2a1c1f}
-#getbtn,#getapk{width:100%;background:var(--us);color:#10202b}#getapk:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:4px;font-weight:600;font-size:18px;text-decoration:none}#getalt a{color:var(--us)}#card .hint{margin:8px 0 0}#padbtn{width:100%;margin-top:14px;background:rgba(255,246,230,.18)}
+#getbtn,#getapk{width:100%;background:var(--us);color:#10202b}#getapk:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:4px;font-weight:600;font-size:18px;text-decoration:none}#getalt a{color:var(--us)}#card .hint{margin:8px 0 0}#team button[data-v="1"].on{background:var(--us);color:#10202b}#team button[data-v="2"].on{background:#ff6242;color:#241012}#team button[data-v="1"]:not(.on){box-shadow:inset 0 -3px var(--us)}#team button[data-v="2"]:not(.on){box-shadow:inset 0 -3px #ff6242}#padbtn{width:100%;margin-top:14px;background:rgba(255,246,230,.18)}
 .touch #map{bottom:auto;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:96px;height:96px}.touch #hpw{left:calc(116px + env(safe-area-inset-left));top:8px;bottom:auto;width:90px}.touch #hpw .big{font-size:24px}.touch #ammo{bottom:auto;top:6px;right:calc(64px + env(safe-area-inset-right));font-size:13px}.touch #ammo .big{font-size:28px}.touch #ammo small{font-size:16px}
 .touch #top{gap:6px;top:max(8px,env(safe-area-inset-top))}.touch #top .big{font-size:20px;min-width:34px}.touch #flags{gap:4px}.touch #flags .fl{width:28px;height:28px;font-size:14px}.touch #cap{top:44px;font-size:14px}
 @media(max-height:480px){#card{padding-top:12px}#card h1{font-size:32px}#card #sub{font-size:14px;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#go{min-height:44px;font-size:19px;bottom:6px;margin-top:10px}}
@@ -143,15 +143,16 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
     </div>
     <div id="neton" hidden>
       <div class="codew"><span>Код комнаты</span><b class="big" id="codeb"></b><button id="lv" type="button">Выйти</button></div>
-      <div id="plist"></div>
+      <div id="plist"><div id="pl1"></div><div id="pl2"></div></div>
     </div>
     <div id="nethost" hidden>
-      <label for="bots1"><span>Боты у вас</span><input id="bots1" type="range" min="0" max="15" step="1"><b id="bots1n"></b></label>
-      <label for="bots2"><span>Боты у врага</span><input id="bots2" type="range" min="0" max="16" step="1"><b id="bots2n"></b></label>
+      <label for="bots1"><span>Боты у синих</span><input id="bots1" type="range" min="0" max="15" step="1"><b id="bots1n"></b></label>
+      <label for="bots2"><span>Боты у красных</span><input id="bots2" type="range" min="0" max="16" step="1"><b id="bots2n"></b></label>
       <p class="hint">Бой идёт на вашем компьютере. Не закрывайте вкладку, пока друзья играют.</p>
     </div>
     <div id="netmsg" role="status"></div>
   </section>
+  <h2>Команда</h2><div class="row" id="team" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Класс</h2><div class="row" id="cls" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Оружие</h2><div class="row" id="prim" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Точка высадки</h2><div class="row" id="spawn"></div>
