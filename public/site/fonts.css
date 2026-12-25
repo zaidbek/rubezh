@@ -1,0 +1,6 @@
+@font-face{font-family:Russo;src:url(rc.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Russo;src:url(rl.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rob;font-weight:400;src:url(c400.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rob;font-weight:400;src:url(l400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rob;font-weight:600;src:url(c600.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rob;font-weight:600;src:url(l600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}

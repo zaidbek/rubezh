@@ -4,7 +4,7 @@
  "description": "Шутер с техникой, ботами и комнатами по коду",
  "lang": "ru",
  "id": "/",
- "start_url": "/?app=1",
+ "start_url": "/play?app=1",
  "scope": "/",
  "display": "fullscreen",
  "display_override": [
