@@ -87,7 +87,7 @@ renderer.autoClear = false;
 const isTouch = matchMedia('(pointer:coarse)').matches && navigator.maxTouchPoints > 0;
 const LOW = new Map(), FULL = new Map(); for (const k in GEOM) if (k.endsWith('_l') && GEOM[k.slice(0, -2)]) { LOW.set(GEOM[k.slice(0, -2)], GEOM[k]); FULL.set(GEOM[k], GEOM[k.slice(0, -2)]); }
 const GFX = { low: { name: 'Низкая', ratio: 1.5, shadow: 0, far: 520, near: 34, crop: 3, every: 1, lod: 9 }, mid: { name: 'Средняя', ratio: 1.75, shadow: 1024, far: 800, near: 55, crop: 4, every: 3, lod: 22 }, high: { name: 'Высокая', ratio: isTouch ? 2.25 : 1.75, shadow: 2048, far: 0, near: 95, crop: 5, every: 1, lod: 48 } };
-let gfx = GFX[saved.gfx] ? saved.gfx : isTouch ? 'mid' : 'high', auto = !GFX[saved.gfx], Q = GFX[gfx], shTick = 0; const dpr = () => devicePixelRatio || 1;
+let gfx = GFX[saved.gfx] ? saved.gfx : GFX[saved.autoG] ? saved.autoG : isTouch ? 'mid' : 'high', auto = !GFX[saved.gfx], Q = GFX[gfx], shTick = 0; const dpr = () => devicePixelRatio || 1;
 let ratio = Math.min(dpr(), Q.ratio);
 const scene = new THREE.Scene();
 const HAZE = new THREE.Color(SNOW ? '#d3dde8' : BIG ? '#cfdbe2' : SAND ? '#dcc6bf' : '#e3ad84');
@@ -112,7 +112,7 @@ function resize() {
 }
 addEventListener('resize', resize);
 function setGfx(k) { // change quality on the fly
-  gfx = k; Q = GFX[k]; detU.uDetK.value = k === 'low' ? 0 : k === 'mid' ? 1 : 2; fxOn = k === 'low' ? 0 : 1; if (litter[0]) for (const m of litter) m.visible = fxOn; ratio = Math.min(dpr(), Q.ratio); sun.castShadow = Q.shadow > 0; if (Q.shadow && sun.shadow.mapSize.x !== Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; } const w = Q.shadow === 1024 ? 36 : 48; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = Q.every === 1; renderer.shadowMap.needsUpdate = true;
+  gfx = k; Q = GFX[k]; detU.uDetK.value = isTouch ? k === 'low' ? 0 : 1 : k === 'low' ? 1 : 2; fxOn = isTouch && k === 'low' ? 0 : 1; if (litter[0]) for (const m of litter) m.visible = fxOn; ratio = Math.min(dpr(), Q.ratio); sun.castShadow = Q.shadow > 0; if (Q.shadow && sun.shadow.mapSize.x !== Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; } const w = Q.shadow === 1024 ? 36 : 48; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = Q.every === 1; renderer.shadowMap.needsUpdate = true;
   if (BIG) { camera.far = Q.far || 1900; scene.fog.near = Q.far ? Q.far * .12 : SNOW ? 60 : 90; scene.fog.far = Q.far ? Q.far * .97 : 1000; sky.scale.setScalar(Q.far ? Q.far * .9 / 1700 : 1); RT = Q.crop; uF.value = RT * TL + 1; for (const s of tiles.values()) cropMesh.instanceMatrix.array.fill(0, s * TN * TN * 16, (s + 1) * TN * TN * 16); tiles.clear(); const n = (2 * RT + 1) ** 2; slots.length = 0; for (let i = n; i--;) slots.push(i); cropMesh.count = n * TN * TN; cropMesh.instanceMatrix.needsUpdate = true; } resize();
 }
 
@@ -1579,7 +1579,7 @@ const TC = { 0: '#eee', 1: '#5cc4ff', 2: '#ff6242' };
 function feed(a, how, b, head) { const d = document.createElement('div'), n = (s, t) => { const e = document.createElement('b'); e.className = s.team === 1 ? 'u' : 't'; e.textContent = s.name; d.append(e, t || ''); }; if (a) n(a, ` › ${how}${head ? ', в голову' : ''} › `); else d.append(how + ' › '); n(b); $('feed').prepend(d); while ($('feed').children.length > 5) $('feed').lastChild.remove(); setTimeout(() => d.remove(), 6000); }
 let ptsT; function points(n, text, plain) { if (!plain && n > 0) { xpFight += n; const up = gainXp(n); if (now > xpT || up) { xpT = now + 8; save(); cloudSave(); } if (up) { const q = PAINTS.find(p => p[2] === up); setTimeout(() => points(0, `Новое звание: ${RANKS[up][0]}${q ? `. Открыта краска «${q[1]}»` : ''}`, true), 50); worldSoundUp(); } } const d = document.createElement('div'); d.textContent = n ? `${text} +${n}` : text; $('pts').prepend(d); while ($('pts').children.length > 3) $('pts').lastChild.remove(); clearTimeout(ptsT); ptsT = setTimeout(() => $('pts').textContent = '', 2600); }
 function worldSoundUp() { for (const [f, t] of [[520, 0], [660, 110], [880, 220]]) setTimeout(() => beep(f, .16, .09), t); }
-function save() { try { localStorage.rubezh = JSON.stringify({ v: 10, xp: saved.xp || 0, paint: saved.paint, team: saved.team, gfx: saved.gfx, pad: saved.pad, padOp: saved.padOp, name: saved.name, join: saved.join, b1: saved.b1, b2: saved.b2, map: saved.map || MAP, diff, klass, guns: chosen, sens: $('sens').value, vol: $('vol').value }); } catch { } }
+function save() { try { localStorage.rubezh = JSON.stringify({ v: 10, xp: saved.xp || 0, paint: saved.paint, autoG: saved.autoG, team: saved.team, gfx: saved.gfx, pad: saved.pad, padOp: saved.padOp, name: saved.name, join: saved.join, b1: saved.b1, b2: saved.b2, map: saved.map || MAP, diff, klass, guns: chosen, sens: $('sens').value, vol: $('vol').value }); } catch { } }
 if (saved.sens) $('sens').value = saved.sens; if (saved.vol) $('vol').value = saved.vol;
 $('sens').oninput = save; $('vol').oninput = () => { if (master) master.gain.value = +$('vol').value; save(); };
 function menu() {
@@ -1591,7 +1591,7 @@ function menu() {
   pickOne($('spawn'), [['base', 'База', ''], ...FLAGS.map(f => [f.id, f.id, f.name, f.own !== me.team])], dest, v => dest = v);
   if (BIG) $('spawn').style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))';
   pickOne($('maps'), Object.entries(MAPS).map(([k, t]) => [k, t, k === MAP ? 'сейчас' : NET.on ? 'сначала выйдите' : 'бой начнётся заново', NET.on && k !== MAP]), MAP, v => { if (v !== MAP) { saved.map = v; save(); location.reload(); } });
-  pickOne($('gfx'), [['auto', 'Авто', auto ? GFX[gfx].name.toLowerCase() : ''], ...Object.entries(GFX).map(([k, g]) => [k, g.name, ''])], auto ? 'auto' : gfx, v => { auto = v === 'auto'; saved.gfx = v; setGfx(auto ? isTouch ? 'mid' : 'high' : v); });
+  pickOne($('gfx'), [['auto', 'Авто', auto ? GFX[gfx].name.toLowerCase() : ''], ...Object.entries(GFX).map(([k, g]) => [k, g.name, ''])], auto ? 'auto' : gfx, v => { auto = v === 'auto'; saved.gfx = v; saved.autoG = undefined; setGfx(auto ? isTouch ? 'mid' : 'high' : v); });
   pickOne($('diff'), Object.entries(DIFF).map(([k, d]) => [k, d.name, '', NET.guest]), diff, v => diff = v);
   { const x = saved.xp || 0, i = rankOf(x), n = RANKS[i + 1]; $('rkn').textContent = RANKS[i][0]; $('rkx').textContent = n ? `${x} / ${n[1]} опыта` : `${x} опыта`; $('rkb').style.width = (n ? (x - RANKS[i][1]) / (n[1] - RANKS[i][1]) * 100 : 100) + '%'; }
   pickOne($('paint'), PAINTS.map(([k, t, l]) => [k, t, rankOf(saved.xp || 0) >= l ? '' : RANKS[l][0], rankOf(saved.xp || 0) < l]), saved.paint, v => { setPaint(v); cloudSave(true); });
@@ -1795,7 +1795,8 @@ function lods(dt) { // simpler models far away
   for (const v of vehicles) { const f = v.pos.distanceTo(c) > Q.lod * 1.6 * z; if (v.far === f && lodT) continue; v.far = f; v.g.traverse(m => { if (m.isMesh) { setLod(m, f); if (m.geometry === GEOM.heli_in1 || m.geometry === GEOM.heli_in2) m.visible = !f; } }); }
 }
 function render() { if (Q.every > 1 && ++shTick % Q.every === 0) renderer.shadowMap.needsUpdate = true; if (lensActive && vm.visible) renderLens(); renderer.clear(); renderer.render(scene, camera); if (vm.visible) { renderer.clearDepth(); renderer.render(gunScene, gunCam); } }
-let last = 0, slow = 0, frames = 0, manual = false;
+let last = 0, slow = 0, frames = 0, manual = false, fpsEl = null, fpsN = 0, fpsT = 0;
+addEventListener('keydown', e => { if (e.code !== 'F3') return; e.preventDefault(); if (fpsEl) { fpsEl.remove(); fpsEl = null; return; } fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;font:14px sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:4px;pointer-events:none'; document.body.append(fpsEl); });
 /* ---------- online: one player's browser runs the battle, the others mirror it ---------- */
 const VER = 3, HZ = .085, GK = Object.keys(GUN), CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CI = Object.fromEntries([...CH].map((c, i) => [c, i]));
 const enc = (v, n) => { v = clamp(Math.round(v) || 0, 0, 64 ** n - 1); let s = ''; while (n--) { s = CH[v & 63] + s; v = Math.floor(v / 64); } return s; };
@@ -1972,7 +1973,7 @@ function netTick(dt) { if (!NET.on) return; NET.host ? hostIn() : guestIn(); if 
 }
 
 function step(dt) { if (!paused || !started) now += dt; netTick(dt); if (started && !paused && !(NET.on && over)) sim(dt); if (!paused || !started) effects(dt); view(dt); if (!paused || !started) trifles(dt); engines(dt); if (started) hud(dt); }
-function loop(t) { if (manual) return; requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = clamp(raw, .001, .05); step(dt); render(); if (raw < .5) { slow += raw; if (++frames === 60) { if (auto && slow / 60 > .027) { const m = Math.min(dpr(), isTouch ? 1.3 : .8); if (gfx !== 'low') setGfx(gfx === 'high' ? 'mid' : 'low'); else if (ratio > m) { ratio = Math.max(m, ratio * .87); resize(); } } slow = frames = 0; } } }
+function loop(t) { if (manual) return; requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; const dt = clamp(raw, .001, .05); step(dt); render(); if (raw < .5) { if (fpsEl) { fpsN++; if ((fpsT += raw) > .5) { fpsEl.textContent = `${Math.round(fpsN / fpsT)} к/с, ${GFX[gfx].name.toLowerCase()}`; fpsN = fpsT = 0; } } slow += raw; if (++frames === 60) { if (auto && slow / 60 > .027) { const m = Math.min(dpr(), isTouch ? 1.3 : .8); if (gfx !== 'low') { setGfx(gfx === 'high' ? 'mid' : 'low'); saved.autoG = gfx; save(); } else if (ratio > m) { ratio = Math.max(m, ratio * .87); resize(); } } slow = frames = 0; } } }
 if (saved.team === 2) me.team = 2; sides(); setGfx(gfx); menu();
 if (self.RUBEZH_WS === 1) { // the game's own site: an Android app file, or an app icon from the browser elsewhere
   const box = $('getapp'), b = $('getbtn'), t = $('gettxt'), ua = navigator.userAgent, droid = /Android/.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), has = /RubezhApp/.test(ua) || navigator.standalone || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app'); let ask = self.RUBEZH_ASK || null;
