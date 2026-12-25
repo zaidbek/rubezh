@@ -2113,11 +2113,11 @@ function lods(dt) { // simpler models far away
   { const k = Q.props * z * (lensActive ? 1.7 : 1); for (const p of pieces) { const q = p.b; p.m.visible = Math.hypot(q.center.x - c.x, q.center.z - c.z) - q.radius < k * p.k; } }
   for (const v of vehicles) { const f = v.pos.distanceTo(c) > Q.lod * 1.6 * z; if (v.far === f && lodT) continue; v.far = f; v.g.traverse(m => { if (m.isMesh) { setLod(m, f); if (m.geometry === GEOM.heli_in1 || m.geometry === GEOM.heli_in2) m.visible = !f; } }); }
 }
-const TQ = renderer.getContext().getExtension('EXT_disjoint_timer_query_webgl2'), tmQ = []; let gpuMs = 0, tqN = 0;
+const TQ = renderer.getContext().getExtension('EXT_disjoint_timer_query_webgl2'), tmQ = []; let gpuMs = 0, tqN = 0, primed = 0; // the magnifier is looked through once while the battle is starting
 function render() {
   if (Q.every > 1 && ++shTick % Q.every === 0) renderer.shadowMap.needsUpdate = true; const gl = renderer.getContext(); let q = null;
   if (TQ) { while (tmQ.length && gl.getQueryParameter(tmQ[0], gl.QUERY_RESULT_AVAILABLE)) { const o = tmQ.shift(), t = gl.getQueryParameter(o, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(o); if (!gl.getParameter(TQ.GPU_DISJOINT_EXT) && t > .2 && t < 400) gpuMs = gpuMs ? lerp(gpuMs, t, .25) : t; } if (++tqN % 3 === 0 && tmQ.length < 4 && !gl.isContextLost()) { q = gl.createQuery(); gl.beginQuery(TQ.TIME_ELAPSED_EXT, q); } }
-  if (lensActive && vm.visible) renderLens(); renderer.setRenderTarget(viewRT); renderer.clear(); renderer.render(scene, camera); if (vm.visible) { const w = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.clearDepth(); renderer.render(gunScene, gunCam); renderer.shadowMap.autoUpdate = w; }
+  if (lensActive && vm.visible) renderLens(); else if (primed < 2 && started && vm.visible && cur()?.mag2) { primed++; renderLens(); } renderer.setRenderTarget(viewRT); renderer.clear(); renderer.render(scene, camera); if (vm.visible) { const w = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.clearDepth(); renderer.render(gunScene, gunCam); renderer.shadowMap.autoUpdate = w; }
   renderer.setRenderTarget(null); renderer.render(postS, postC); if (q) { gl.endQuery(TQ.TIME_ELAPSED_EXT); tmQ.push(q); }
 }
 /* the size of the picture follows the video card: about 60 frames a second come first, then sharpness */
