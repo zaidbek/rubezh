@@ -144,7 +144,7 @@ function resize() {
 addEventListener('resize', () => { ratio = fitRatio(); resize(); });
 function setGfx(k) { // change quality on the fly
   gfx = k; Q = GFX[k]; detU.uDetK.value = isTouch ? k === 'low' ? 0 : 1 : k === 'low' || weakGpu ? 1 : 2; fxOn = isTouch && k === 'low' ? 0 : 1; if (litter[0]) for (const m of litter) m.visible = fxOn; ratio = fitRatio(); sun.castShadow = Q.shadow > 0; if (Q.shadow && sun.shadow.mapSize.x !== Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null; } const w = Q.shadow === 1024 ? 36 : 48; Object.assign(sun.shadow.camera, { left: -w, right: w, top: w, bottom: -w }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.autoUpdate = Q.every === 1; renderer.shadowMap.needsUpdate = true;
-  if (BIG) { camera.far = Q.far || 1900; scene.fog.near = Q.far ? Q.far * .12 : SNOW ? 60 : 90; scene.fog.far = Q.far ? Q.far * .97 : 1000; if (ALPS) { scene.fog.near = 400; scene.fog.far = 14000; } sky.scale.setScalar(Q.far ? Q.far * .9 / 1700 : 1); RT = Q.crop; uF.value = RT * TL + 1; for (const s of tiles.values()) cropMesh.instanceMatrix.array.fill(0, s * TN * TN * 16, (s + 1) * TN * TN * 16); tiles.clear(); const n = (2 * RT + 1) ** 2; slots.length = 0; for (let i = n; i--;) slots.push(i); cropMesh.count = n * TN * TN; cropMesh.instanceMatrix.needsUpdate = true; } resize();
+  if (BIG) { camera.far = Q.far || 1900; scene.fog.near = Q.far ? Q.far * .12 : SNOW ? 60 : 90; scene.fog.far = Q.far ? Q.far * .97 : 1000; if (ALPS) { scene.fog.near = 400; scene.fog.far = 14000; } sky.scale.setScalar(Q.far ? Q.far * .9 / 1700 : 1); RT = ALPS && weakGpu ? Math.min(3, Q.crop) : Q.crop; uF.value = RT * TL + 1; for (const s of tiles.values()) cropMesh.instanceMatrix.array.fill(0, s * TN * TN * 16, (s + 1) * TN * TN * 16); tiles.clear(); const n = (2 * RT + 1) ** 2; slots.length = 0; for (let i = n; i--;) slots.push(i); cropMesh.count = n * TN * TN; cropMesh.instanceMatrix.needsUpdate = true; } resize();
 }
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(BIG ? 1700 : 700, 32, 20), new THREE.ShaderMaterial({
@@ -892,11 +892,12 @@ const uTown = { value: new THREE.Vector2(9e5, 9e5) }; let forestT, pano = [], st
 // one recipe of colour for the ground under the feet and for the mountains on the horizon; w = place, n = normal, f = forest, fd = distance
 const ALPC = () => `uniform sampler2D forT,det;uniform vec2 uAir,uTown;
 vec3 alpC(vec3 w,vec3 n,float fd){float y=w.y+${flt(FM.H0)},s=n.y,o1=texture2D(det,w.xz*.0021).r,o2=texture2D(det,w.xz*.00037+.4).r,f=texture2D(forT,(w.xz+100600.)/201200.).r;if(y<.35)return vec3(.13,.30,.40)*(.9+.2*o2);
-vec2 fc=floor(w.xz/vec2(640.,900.)),fp=w.xz-fc*vec2(640.,900.),fe=min(fp,vec2(640.,900.)-fp);uint fh=uint(int(fc.x)+1000)*73856093u^uint(int(fc.y)+1000)*19349663u;fh=fh^(fh>>13);int fk=int((fh>>3)%4u);
-vec3 fcol=fk==0?vec3(.72,.61,.33):fk==1?vec3(.55,.56,.32):fk==2?vec3(.32,.41,.20):vec3(.41,.48,.26);if(fk==0||fk==2)fcol*=1.-.12*sin(w.x*5.2)*exp(-fd*.03);float eb=min(fe.x,fe.y);fcol=mix(vec3(.36,.45,.21),fcol,smoothstep(9.,13.,eb));fcol=mix(fcol,vec3(.52,.46,.34),smoothstep(1.7,1.1,abs(eb-17.))*exp(-fd*.004));
-vec3 mead=mix(vec3(.37,.44,.22),vec3(.47,.46,.28),smoothstep(1300.,2300.,y+400.*(o2-.5)));vec3 c=mix(mead,fcol,smoothstep(.991,.9965,s)*smoothstep(780.,680.,y)*step(640.,max(abs(w.x),abs(w.z))));c*=.8+.38*o1;
-c=mix(c,mix(vec3(.255,.315,.135),vec3(.17,.235,.125),smoothstep(500.,1300.,y))*(.45+.55*texture2D(det,w.xz*.013).r+.55*texture2D(det,w.xz*.057).r),smoothstep(.33,.45,f)*(1.-.35*exp(-fd*.012)));
-float rk=max(smoothstep(.84,.72,s+.14*(o1-.5)),smoothstep(1950.,2350.,y+500.*(o1-.5))*.85);vec3 rc=mix(vec3(.45,.43,.40),vec3(.58,.555,.52),texture2D(det,vec2(w.x+w.z,w.y*2.4)*.004).r)*(.7+.5*texture2D(det,w.xz*.017).r);c=mix(c,rc,rk);
+vec3 c=mix(vec3(.37,.44,.22),vec3(.47,.46,.28),smoothstep(1300.,2300.,y+400.*(o2-.5)));float pl=smoothstep(.991,.9965,s)*smoothstep(780.,680.,y)*step(640.,max(abs(w.x),abs(w.z)))*(1.-step(.45,f));
+if(pl>0.){vec2 fc=floor(w.xz/vec2(640.,900.)),fp=w.xz-fc*vec2(640.,900.),fe=min(fp,vec2(640.,900.)-fp);uint fh=uint(int(fc.x)+1000)*73856093u^uint(int(fc.y)+1000)*19349663u;fh=fh^(fh>>13);int fk=int((fh>>3)%4u);
+vec3 fcol=fk==0?vec3(.72,.61,.33):fk==1?vec3(.55,.56,.32):fk==2?vec3(.32,.41,.20):vec3(.41,.48,.26);if(fd<150.&&(fk==0||fk==2))fcol*=1.-.12*sin(w.x*5.2)*exp(-fd*.03);float eb=min(fe.x,fe.y);fcol=mix(vec3(.36,.45,.21),fcol,smoothstep(9.,13.,eb));fcol=mix(fcol,vec3(.52,.46,.34),smoothstep(1.7,1.1,abs(eb-17.))*exp(-fd*.004));c=mix(c,fcol,pl);}
+c*=.8+.38*o1;if(f>.33){float t=textureLod(det,w.xz*.013,fd*.0012).r;c=mix(c,mix(vec3(.255,.315,.135),vec3(.17,.235,.125),smoothstep(500.,1300.,y))*(.72+.55*t),smoothstep(.33,.45,f)*(1.-.35*exp(-fd*.012)));}
+if(s>.92&&y<1650.)return c;
+float rk=max(smoothstep(.84,.72,s+.14*(o1-.5)),smoothstep(1950.,2350.,y+500.*(o1-.5))*.85);if(rk>0.)c=mix(c,mix(vec3(.45,.43,.40),vec3(.58,.555,.52),textureLod(det,vec2(w.x+w.z,w.y*2.4)*.004,fd*.0004).r)*(.72+.45*o1),rk);
 return mix(c,vec3(.93,.95,.98),smoothstep(1950.,2450.,y+700.*(o1-.5)+300.*(o2-.5))*smoothstep(.70,.82,s+.1*(o1-.5)));}`;
 const alpUni = (sh, det) => { Object.assign(sh.uniforms, { det: { value: det }, forT: { value: forestT }, uAir, uTown }); };
 function alpGround(gm, det) { // the sheet of ground round the viewer
