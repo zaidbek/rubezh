@@ -95,6 +95,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 #aid{position:absolute;left:50%;top:66%;width:220px;margin-left:-110px;height:8px;border-radius:4px;background:rgba(20,14,16,.6);overflow:hidden}#aid>b{display:block;height:100%;width:0;background:#4fe08a}#down{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;width:min(320px,70vw);text-align:center;text-shadow:0 1px 3px #000}#down[hidden]{display:none}#down>b{font-size:26px}#down>span{font-size:18px}#down>i{display:block;width:100%;height:8px;border-radius:4px;background:rgba(20,14,16,.6);overflow:hidden}#down>i>b{display:block;height:100%;background:#ff6242}#down>small{font-size:14px;opacity:.85}.touch #down{bottom:36%}#touch>#saveB{background:rgba(24,130,76,.92)}#touch>#dragB{background:rgba(150,92,14,.9)}.drive [data-k=save],.drive [data-k=drag]{display:none}
 #warc canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer}#warn{font-weight:600;margin:0 0 8px}#warl{margin-top:8px}#wars{margin:8px 0}#warnew{font:inherit;padding:8px 14px;border:0;border-radius:4px;background:rgba(255,246,230,.16);color:inherit;cursor:pointer}#zone{position:absolute;left:50%;top:max(62px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000c;white-space:nowrap}#zone small{display:block;font-weight:400;font-size:13px;opacity:.85}
 .warsep{font:400 26px "Russo One",sans-serif;padding:0 6px}#marks .mk span{white-space:nowrap}
+#body{position:absolute;left:16px;top:14px;font:500 12px/1.5 "Roboto Condensed",monospace;color:#fff;opacity:.72;text-shadow:0 1px 2px #000;letter-spacing:.04em;pointer-events:none}#body i{color:#ff3b2f;font-style:normal}#body[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -172,6 +173,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
   <h2>Краска оружия</h2><div class="row" id="paint" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
   <h2>Точка высадки</h2><div class="row" id="spawn"></div>
   
+  <h2>Вид от первого лица</h2><div class="row" id="camera" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Графика</h2><div class="row" id="gfx" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
   <div id="padrow" hidden><button id="padbtn" type="button">Настроить кнопки</button><p class="hint">Телефон лучше держать боком.</p></div>
   <h2>Сложность</h2><div class="row" id="diff"></div>
