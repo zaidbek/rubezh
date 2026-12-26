@@ -93,6 +93,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #rk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:12px;align-items:baseline}#rk>b{font-size:18px}#rk>span{font-size:14px;opacity:.85}#rk>i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,246,230,.2);overflow:hidden}#rk>i>b{display:block;height:100%;background:#ffd23e}#x2{width:100%;min-height:46px;margin-top:12px;font-size:16px;background:#2f8f5b;color:#fff}#menu{scrollbar-width:none}#menu::-webkit-scrollbar{display:none}
 #aid{position:absolute;left:50%;top:66%;width:220px;margin-left:-110px;height:8px;border-radius:4px;background:rgba(20,14,16,.6);overflow:hidden}#aid>b{display:block;height:100%;width:0;background:#4fe08a}#down{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;width:min(320px,70vw);text-align:center;text-shadow:0 1px 3px #000}#down[hidden]{display:none}#down>b{font-size:26px}#down>span{font-size:18px}#down>i{display:block;width:100%;height:8px;border-radius:4px;background:rgba(20,14,16,.6);overflow:hidden}#down>i>b{display:block;height:100%;background:#ff6242}#down>small{font-size:14px;opacity:.85}.touch #down{bottom:36%}#touch>#saveB{background:rgba(24,130,76,.92)}#touch>#dragB{background:rgba(150,92,14,.9)}.drive [data-k=save],.drive [data-k=drag]{display:none}
+#warc canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:pointer}#warn{font-weight:600;margin:0 0 8px}#warl{margin-top:8px}#wars{margin:8px 0}#warnew{font:inherit;padding:8px 14px;border:0;border-radius:4px;background:rgba(255,246,230,.16);color:inherit;cursor:pointer}#zone{position:absolute;left:50%;top:max(62px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px #000c;white-space:nowrap}#zone small{display:block;font-weight:400;font-size:13px;opacity:.85}
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 <div id="hud" hidden>
   <div id="hurt"></div><div id="scope" hidden></div>
   <div id="marks"></div>
-  <div id="top"><span class="big" id="us">200</span><div id="flags"></div><span class="big" id="them">200</span></div>
+  <div id="top"><span class="big" id="us">200</span><div id="zone" hidden></div><div id="flags"></div><span class="big" id="them">200</span></div>
   <div id="cap" hidden><span></span><i><b></b></i></div>
   <div id="cross"></div><div id="dot" hidden></div>
   <svg id="hit" viewBox="0 0 30 30" stroke-width="2.6"><path d="M3 3l7 7M27 3l-7 7M3 27l7-7M27 27l-7-7"/></svg>
@@ -140,11 +141,12 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 </div>
 <div id="menu"><div id="card">
   <h1 id="ttl">Рубеж</h1>
-  <p id="sub">Альпы 200×200 км с настоящим рельефом, фронт 120×120 км с метро, посёлками и аэродромами, зимний город, поля с деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
+  <p id="sub">Альпы 200×200 км: большая война за 81 город и аэродром, фронт 120×120 км с метро, посёлками и аэродромами, зимний город, поля с деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
   <div id="getapp" hidden><button id="getbtn" type="button">Скачать игру</button><a id="getapk" href="/rubezh.apk" download="rubezh.apk" hidden>Скачать для Android</a><p class="hint" id="gettxt" role="status">Игра встанет на телефон или компьютер как приложение и откроется во весь экран.</p><p class="hint" id="getalt" hidden>Не скачивается? <a href="https://github.com/zaidbek/rubezh/raw/main/public/rubezh.apk" target="_blank" rel="noopener">Запасная ссылка</a></p></div>
   <div id="rk"><b id="rkn"></b><span id="rkx"></span><i><b id="rkb"></b></i></div>
   <button type="button" id="x2" hidden></button>
   <h2>Карта</h2><div class="row" id="maps" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <section id="war" hidden><h2>Карта войны</h2><p id="warn"></p><div id="warc"></div><div class="row" id="warl" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div><p id="wars"></p><button id="warnew" type="button">Начать войну заново</button></section>
   <section id="net">
     <h2>Игра с друзьями</h2>
     <div id="netoff">
