@@ -3,11 +3,14 @@ const http = require('http'), fs = require('fs'), path = require('path'), zlib =
 const ROOT = path.join(__dirname, 'public'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.webmanifest': 'application/manifest+json; charset=utf-8', '.apk': 'application/vnd.android.package-archive', '.exe': 'application/octet-stream', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.css': 'text/css; charset=utf-8' }, files = new Map();
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) { walk(p); continue; } const e = path.extname(p); if (!TYPES[e]) continue; const raw = fs.readFileSync(p); files.set('/' + path.relative(ROOT, p).split(path.sep).join('/'), { raw, gz: /html|js|css|bin/.test(e) ? zlib.gzipSync(raw) : null, type: TYPES[e], tag: '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"' }); } })(ROOT);
 { // the offline copy is renewed whenever any file changes
-  const isGame = f => !/^\/(site|sw|manifest)|\.(apk|exe)$/.test(f), names = [...files.keys()].filter(f => f !== '/index.html' && isGame(f)), v = crypto.createHash('sha1').update([...files].filter(([k]) => isGame(k)).map(([k, f]) => k + f.tag).join()).digest('hex').slice(0, 12), f = files.get('/sw.js'), raw = Buffer.from(f.raw.toString().replace('__VERSION__', v).replace('__FILES__', JSON.stringify(['/play', ...names])));
+  const isGame = f => !/^\/(site|sw|manifest)|\.(apk|exe)$/.test(f), names = [...files.keys()].filter(f => f !== '/index.html' && isGame(f)), v = crypto.createHash('sha1').update([...files].filter(([k]) => isGame(k)).map(([k, f]) => k + f.tag).join()).digest('hex').slice(0, 12);
+  { const o = files.get('/index.html'), raw = Buffer.from(o.raw.toString().replace('self.RUBEZH_WS=1', `self.RUBEZH_WS=1;self.RUBEZH_V="${v}"`)); files.set('/index.html', { ...o, raw, gz: zlib.gzipSync(raw), tag: `"p${v}"` }); } // the page knows its own version
+  const f = files.get('/sw.js'), raw = Buffer.from(f.raw.toString().replace('__VERSION__', v).replace('__FILES__', JSON.stringify(['/play', ...names].map(k => [k, files.get(k === '/play' ? '/index.html' : k).tag]))));
   { // what the launcher for Windows has to download: names inside its folder, sizes and check sums
-    const L = ['/index.html', ...names].map(k => ({ p: k.slice(1), s: files.get(k).raw.length, h: crypto.createHash('sha256').update(files.get(k).raw).digest('hex') })), b = Buffer.from(JSON.stringify({ v, launcher: 1, files: L }));
+    const L = ['/index.html', ...names].map(k => ({ p: k.slice(1), s: files.get(k).raw.length, h: crypto.createHash('sha256').update(files.get(k).raw).digest('hex') })), b = Buffer.from(JSON.stringify({ v, launcher: 2, files: L }));
     files.set('/files.json', { raw: b, gz: zlib.gzipSync(b), type: TYPES['.json'], tag: `"f${v}"` });
   }
+  { const b = Buffer.from(v); files.set('/version', { raw: b, gz: null, type: 'text/plain; charset=utf-8', tag: `"n${v}"` }); }
   files.set('/sw.js', { ...f, raw, gz: zlib.gzipSync(raw), tag: `"${v}"` });
 }
 const server = http.createServer((q, r) => {
