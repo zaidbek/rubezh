@@ -107,7 +107,7 @@ let gfx = GFX[saved.gfx] ? saved.gfx : GFX[saved.autoQ] ? saved.autoQ : isTouch 
 let ratio = Math.min(dpr(), Q.ratio);
 const scene = new THREE.Scene();
 { const draw = renderer.renderBufferDirect; renderer.renderBufferDirect = function (c, sc, g, m, o, gr) { return draw.call(this, c, sc, m.isMeshDepthMaterial && !gr && LOW.get(g) || g, m, o, gr); }; }
-function warm() { const s = new THREE.Scene(), t = new THREE.WebGLRenderTarget(4, 4), m = new THREE.MeshBasicMaterial(), c = new THREE.PerspectiveCamera(); for (const g of LOW.values()) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; s.add(q); } renderer.setRenderTarget(t); renderer.render(s, c); renderer.setRenderTarget(null); t.dispose(); m.dispose(); } // the simple models have to be in the video memory before the first shadow
+function warm() { const s = new THREE.Scene(), t = new THREE.WebGLRenderTarget(4, 4), m = new THREE.MeshBasicMaterial(), c = new THREE.PerspectiveCamera(); for (const g of LOW.values()) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; s.add(q); } if (FRONT) for (const k in STAND) for (const [g] of STAND[k].L) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; s.add(q); } renderer.setRenderTarget(t); renderer.render(s, c); renderer.setRenderTarget(null); t.dispose(); m.dispose(); } // the simple models have to be in the video memory before the first shadow
 const HAZE = new THREE.Color(FRONT ? '#e6e9ea' : SNOW ? '#d3dde8' : BIG ? '#cfdbe2' : SAND ? '#dcc6bf' : '#e3ad84');
 scene.fog = new THREE.Fog(HAZE, SNOW ? 60 : BIG ? 90 : SAND ? 60 : 80, BIG ? 1000 : SAND ? 560 : 620);
 const camera = new THREE.PerspectiveCamera(72, 1, .08, BIG ? 1900 : 1200);
@@ -922,7 +922,7 @@ function frontMap() {
     if (f.a === 'town') { [[28, 20, 'soviet', 0], [66, 30, 'panel', 0], [30, 66, 'soviet', 2], [68, 69, 'panel', 1]].forEach(([a, b, k, r], i) => { for (const [u, v] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (FM.h2(n * 5 + i + u, n * 3 + v * 7) < .8) T4(k, f.x + a * u, f.z + b * v, r, (n + i + u + v + 4) % 4); }); for (const [a, b, k, r] of [[112, 26, 'soviet', 1], [-110, -30, 'panel', 0], [28, -112, 'soviet', 0], [-34, 110, 'panel', 1]]) if (FM.h2(n + a, b) < .7) T4(k, f.x + a, f.z + b, r, (n + r) % 4); f.t = 'town' + n % 2; return; }
     if (f.a === 'air') { T4('soviet', f.x + 104, f.z - 112, 0, n % 4); T4('panel', f.x + 150, f.z - 96, 0, (n + 1) % 4); f.t = 'air'; return; }
     const o = f.a === 'z' ? [[0, -28, 'soviet', 1], [8, 20, 'panel', 0]] : [[-30, 2, 'panel', 0], [16, 14, 'soviet', 0]], one = f.a === 'f' && n % 3 === 0; o.slice(0, one ? 1 : 2).forEach(([a, b, k, r], i) => T4(k, f.x + a, f.z + b, r, (i + n) % 4)); f.t = one ? 'yard' : 'farm' + n % 3; });
-  pylons(); propBuild(); plantBuild(); frontPicture(); cityTidy();
+  for (const t in KEEP) keepModel(t); pylons(); propBuild(); plantBuild(); frontPicture(); cityTidy();
 }
 
 /* ---------- map ---------- */
