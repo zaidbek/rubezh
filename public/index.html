@@ -140,10 +140,11 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 </div>
 <div id="menu"><div id="card">
   <h1 id="ttl">Рубеж</h1>
-  <p id="sub">Зимний город с четырёхэтажками и окопами, большая карта с полями и деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
+  <p id="sub">Фронт 120×120 км с метро, посёлками и аэродромами, зимний город, поля с деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
   <div id="getapp" hidden><button id="getbtn" type="button">Скачать игру</button><a id="getapk" href="/rubezh.apk" download="rubezh.apk" hidden>Скачать для Android</a><p class="hint" id="gettxt" role="status">Игра встанет на телефон или компьютер как приложение и откроется во весь экран.</p><p class="hint" id="getalt" hidden>Не скачивается? <a href="https://github.com/zaidbek/rubezh/raw/main/public/rubezh.apk" target="_blank" rel="noopener">Запасная ссылка</a></p></div>
   <div id="rk"><b id="rkn"></b><span id="rkx"></span><i><b id="rkb"></b></i></div>
   <button type="button" id="x2" hidden></button>
+  <h2>Карта</h2><div class="row" id="maps" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
   <section id="net">
     <h2>Игра с друзьями</h2>
     <div id="netoff">
@@ -167,7 +168,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
   <h2>Оружие</h2><div class="row" id="prim" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Краска оружия</h2><div class="row" id="paint" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
   <h2>Точка высадки</h2><div class="row" id="spawn"></div>
-  <h2>Карта</h2><div class="row" id="maps" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  
   <h2>Графика</h2><div class="row" id="gfx" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
   <div id="padrow" hidden><button id="padbtn" type="button">Настроить кнопки</button><p class="hint">Телефон лучше держать боком.</p></div>
   <h2>Сложность</h2><div class="row" id="diff"></div>
