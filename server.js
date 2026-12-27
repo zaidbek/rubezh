@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, 'public'), TYPES = { '.html': 'text/html; char
   { const o = files.get('/index.html'), raw = Buffer.from(o.raw.toString().replace('self.RUBEZH_WS=1', `self.RUBEZH_WS=1;self.RUBEZH_V="${v}"`)); files.set('/index.html', { ...o, raw, gz: zlib.gzipSync(raw), tag: `"p${v}"` }); } // the page knows its own version
   const f = files.get('/sw.js'), raw = Buffer.from(f.raw.toString().replace('__VERSION__', v).replace('__FILES__', JSON.stringify(['/play', ...names].map(k => [k, files.get(k === '/play' ? '/index.html' : k).tag]))));
   { // what the launcher for Windows has to download: names inside its folder, sizes and check sums
-    const L = ['/index.html', ...names].map(k => ({ p: k.slice(1), s: files.get(k).raw.length, h: crypto.createHash('sha256').update(files.get(k).raw).digest('hex') })), b = Buffer.from(JSON.stringify({ v, launcher: 2, files: L }));
+    const L = ['/index.html', ...names].map(k => ({ p: k.slice(1), s: files.get(k).raw.length, h: crypto.createHash('sha256').update(files.get(k).raw).digest('hex') })), b = Buffer.from(JSON.stringify({ v, launcher: 3, files: L }));
     files.set('/files.json', { raw: b, gz: zlib.gzipSync(b), type: TYPES['.json'], tag: `"f${v}"` });
   }
   { const b = Buffer.from(v); files.set('/version', { raw: b, gz: null, type: 'text/plain; charset=utf-8', tag: `"n${v}"` }); }
