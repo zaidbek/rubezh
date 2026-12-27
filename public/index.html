@@ -119,6 +119,14 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 @media(max-height:520px){#kstat{top:92px;width:170px;font-size:13px}#kstat div{margin-bottom:5px}#kstat p{margin:1px 0}#kguns{margin-top:5px}#kguns button,#ktabs button{min-height:36px;font-size:15px}#kopts button{min-height:50px;min-width:132px;padding:5px 12px;font-size:15px}#kopts small{font-size:13px}#kdone{min-height:44px}#kbot{padding-top:12px}#ktabs{margin-bottom:6px}#khint{display:none}#kname{font-size:22px}}
 @media(max-width:640px) and (min-height:521px){#kopts{justify-content:flex-start}#kstat{top:128px;width:min(210px,56vw);font-size:14px}#ktabs{gap:4px}#ktabs button{padding:0 10px;font-size:15px;flex:1}#kdots span{display:none}}
 /*kit end*/
+/*hangar*/
+#hgfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#hgfade.in{animation:hgf .9s ease-out both}@keyframes hgf{0%,35%{opacity:1}100%{opacity:0}}
+#hgname{position:fixed;right:clamp(16px,4vw,64px);bottom:clamp(20px,7vh,72px);max-width:min(440px,80vw);text-align:right;pointer-events:none;opacity:0;text-shadow:0 2px 12px rgba(0,0,0,.8)}.hgon #hgname.go{animation:hgn .7s cubic-bezier(.2,.8,.2,1) both}#hgname b{display:block;font:400 clamp(32px,4.2vw,72px)/1 'Russo One',sans-serif;letter-spacing:.01em}#hgname span{display:block;margin-top:8px;font-size:clamp(17px,1.7vw,24px);color:var(--hot);font-weight:600}#hgname small{display:block;margin-top:4px;font-size:15px;opacity:.85}
+@keyframes hgn{0%{opacity:0;transform:translateX(60px)}100%{opacity:1;transform:none}}
+body:not(.hgon) #hgname,.kiton #hgname{display:none}.hgon #hud{opacity:0}
+#menu{transition:opacity .3s}#menu.peek{opacity:0}.hgon #menu{background:linear-gradient(90deg,rgba(14,12,14,.86) 0,rgba(14,12,14,.66) 400px,rgba(14,12,14,0) 640px)}
+@media(max-width:640px){.hgon #menu{background:rgba(14,12,14,.72)}}
+/*hangar end*/
 </style>
 </head>
 <body>
@@ -170,6 +178,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
   <div id="kstat" aria-live="polite"></div><div id="kdots"></div>
   <div id="kbot"><div id="ktabs" role="tablist"></div><div id="kopts"></div><p id="khint">Крутите оружие мышью или пальцем, колёсиком или двумя пальцами приближайте</p></div>
 </div><!--kit-->
+<div id="hgfade" hidden></div><div id="hgname" aria-live="polite"></div>
 <div id="menu"><div id="card">
   <h1 id="ttl">Рубеж</h1>
   <p id="sub">Пьемонт 70×70 км: настоящие города и 326 тысяч домов, две армии в разных углах, фронт 120×120 км с метро, посёлками и аэродромами, зимний город, поля с деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
