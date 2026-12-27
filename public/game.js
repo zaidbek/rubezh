@@ -1361,7 +1361,7 @@ function audio() {
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const w = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); w.buffer = noise; w.loop = true; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = .035; w.connect(f).connect(g).connect(master); w.start(); windG = [f.frequency, g.gain];
   airUp();
-  unpack(); voices();
+  unpack();
 }
 function burst(vol, freq, len, pan = 0, type = 'lowpass', thump = 0) {
   if (!ac || vol < .004) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), p = ac.createStereoPanner();
@@ -3115,13 +3115,9 @@ function command(i) { // the player's voice
 }
 let ordTxt = ''; const ordBar = document.createElement('div'); ordBar.id = 'orders'; ordBar.hidden = true; $('hud').append(ordBar); ordBar.addEventListener('pointerdown', e => { const i = e.target.closest('[data-i]')?.dataset.i; if (i !== undefined) { e.preventDefault(); e.stopPropagation(); command(+i); P.ordO = 0; } });
 function ordHud() { const on = me.alive && !me.veh && (P.ordO > now || P.cmS > now); ordBar.hidden = !on; if (!on) return; const t = ORD.map((o, i) => `<span data-i="${i}" class="${P.cmS > now && i === P.cmK ? 'on' : ''}"><b>${i + 5}</b> ${o[1]}</span>`).join('') + (P.cmS > now && P.cmN ? `<i>в отряде ${P.cmN}</i>` : ''); if (t !== ordTxt) ordBar.innerHTML = ordTxt = t; }
-/* --- voices --- */
-const VO = { raw: null, buf: {}, n: {}, q: 0, last: {}, team: { 1: -9, 2: -9 }, K: ['see', 'nade', 'grenade', 'reload', 'hurt', 'medic', 'help', 'kill', 'cover', 'go', 'left', 'right', 'fire', 'tank', 'taken', 'ack', 'hold', 'follow', 'thanks', 'lost', 'o_follow', 'o_hold', 'o_attack', 'o_cover'] };
-function voices() { if (VO.q) return; VO.q = 1; fetch('m/voice.json').then(r => r.json()).then(j => { for (const k in j) { const m = /^(.*)(\d)_(\d)$/.exec(k), id = m[1] + m[2]; ac.decodeAudioData(Uint8Array.from(atob(j[k]), c => c.charCodeAt(0)).buffer, b => { (VO.buf[id] ||= []).push(b); }, () => { }); } }).catch(() => { VO.q = 0; }); }
-function say(s, k, p = 1, far) { // one shout at a time for every man
-  if (Math.random() > p || !s || !(s.alive || s.down > 0) || now < (s.sayT || 0)) return; const own = s.me, ord = k[1] === '_'; if (!ord && !far && (now - (VO.last[k + s.team] ?? -9) < 2.6 || now - VO.team[s.team] < .55)) return; s.sayT = now + 2.2; VO.last[k + s.team] = now; VO.team[s.team] = now; if (NET.host && !far) { if (soldiers.some(o => o.net && hdist(o.pos, s.pos) < 65)) ev('y', S(s), VO.K.indexOf(k)); } else if (NET.guest && own) ev('y', VO.K.indexOf(k));
-  if (!ac || quiet) return; const L = VO.buf[k + s.team]; if (!L?.length) return; let d = 0, pan = 0, y = s.pos.y + 1.5; if (!own) { const q = at(s.pos); d = Math.hypot(q.d, s.pos.y - camera.position.y); pan = q.pan * Math.min(1, d / 3); if (d > 70) return; } const g = (own ? .42 : .95) * 7 / (7 + Math.max(0, d - 1.5)); if (g < .02) return; const T = ac.currentTime + d / 343, b = ac.createBufferSource(), G = ac.createGain(), pn = ac.createStereoPanner(), f = ac.createBiquadFilter(); b.buffer = pick(L); b.playbackRate.value = .93 + ((s.id || 0) * 37 % 15) / 100; f.type = 'lowpass'; let cut = 9000 * Math.exp(-d / 55) + 900; if (!own && d > 3 && !isTouch && !clear0(camera.position, tmpS.set(s.pos.x, y, s.pos.z))) { cut = Math.min(cut, 1500); G.gain.value = g * .6; } else G.gain.value = g; f.frequency.value = cut; pn.pan.value = pan; b.connect(f).connect(G).connect(pn).connect(master); if (echo) { const e = ac.createGain(); e.gain.value = .16 + d / 160; pn.connect(e).connect(echo); b.onended = () => e.disconnect(); } b.start(T);
-}
+/* --- no voices: the men act in silence --- */
+const VO = { K: ['see', 'nade', 'grenade', 'reload', 'hurt', 'medic', 'help', 'kill', 'cover', 'go', 'left', 'right', 'fire', 'tank', 'taken', 'ack', 'hold', 'follow', 'thanks', 'lost', 'o_follow', 'o_hold', 'o_attack', 'o_cover'] };
+function say() { }
 /* ---------- interface ---------- */
 let tickets = { 1: 200, 2: 200 }; btInit(); let over = false, playing = false, paused = true, now = 0, killer = null, deadT = 0, bleed = 0, started = false, locked = false, noLock = false;
 $('flags').innerHTML = FLAGS.map(f => `<div class="fl" id="f${f.id}">${f.id}</div>`).join('');
