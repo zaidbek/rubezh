@@ -99,7 +99,26 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 #seatbar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;justify-content:center;gap:5px;font-size:12px}#seatbar[hidden]{display:none}#seatbar span{background:rgba(24,22,22,.58);color:#fff;padding:3px 9px;border-radius:4px;white-space:nowrap}#seatbar b{color:#ffd23e;font-weight:600}#seatbar .on{background:#ffd23e;color:#1d1a16}#seatbar .on b{color:#1d1a16}#seatbar .no{opacity:.4}.touch #seatbar{pointer-events:auto;bottom:auto;top:112px;font-size:12px}
 #call{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;animation:call 3.6s ease-out both}#call b{display:block;font:400 clamp(24px,4.6vw,46px)/1.1 "Russo One",sans-serif;letter-spacing:.03em}#call span{display:block;margin-top:6px;color:#fff;font-size:clamp(14px,1.6vw,18px)}@keyframes call{0%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}7%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}@media (prefers-reduced-motion:reduce){#call{animation:none;opacity:1}}
 #orders{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;gap:5px;font-size:13px;white-space:nowrap}#orders[hidden]{display:none}#orders span{background:rgba(24,22,22,.6);color:#fff;padding:4px 10px;border-radius:4px}#orders b{color:#8dff7a;font-weight:600}#orders .on{background:#8dff7a;color:#16210f}#orders .on b{color:#16210f}#orders i{font-style:normal;margin-left:6px;color:#8dff7a;text-shadow:0 1px 3px #000}.touch #orders{pointer-events:auto;bottom:auto;top:150px;font-size:14px;z-index:6}.touch #orders span{padding:9px 13px}.touch #orders b{display:none}@media(max-width:640px){#orders{flex-wrap:wrap;width:92vw}}
-#att p{margin:8px 0 5px;font-size:14px;opacity:.85}#att p:first-child{margin-top:0}
+/*kit*/
+#kitbtn{width:100%;margin-top:8px;min-height:56px;background:rgba(255,246,230,.13);box-shadow:inset 0 0 0 2px var(--hot);font:19px/1.2 'Russo One',sans-serif}#kitbtn small{display:block;font:400 14px 'Roboto Condensed',Arial,sans-serif;opacity:.85}
+.kiton #hud,.kiton #touch{display:none!important}
+#kit{position:fixed;inset:0;z-index:4;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);--g:clamp(12px,2.4vw,28px);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#kit::before{content:'';position:absolute;inset:0 auto 0 0;width:min(460px,60vw);background:linear-gradient(90deg,rgba(24,17,19,.78),rgba(24,17,19,.5) 45%,rgba(24,17,19,0));pointer-events:none}#kview{position:absolute;inset:0;touch-action:none;cursor:grab}#kview:active{cursor:grabbing}
+#kit button{text-shadow:none;touch-action:manipulation}
+#ktop{position:absolute;left:calc(var(--g) + env(safe-area-inset-left));right:calc(var(--g) + env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}#ktop button{pointer-events:auto}
+#kname{font-size:clamp(24px,3.4vw,40px)}#kguns{display:flex;gap:8px;margin-top:10px}#kguns:empty{display:none}#kguns button{padding:0 16px;background:rgba(255,246,230,.13)}#kguns .on,#ktabs .on{background:var(--ink);color:#2a1c1f}
+#kdone{min-width:132px;min-height:50px;font:20px 'Russo One',sans-serif;background:var(--hot);color:#2a1c1f}
+#kstat{position:absolute;left:calc(var(--g) + env(safe-area-inset-left));top:132px;width:236px;pointer-events:none;font-size:15px}#kstat div{display:grid;grid-template-columns:1fr auto;margin-bottom:10px}#kstat em{font-style:normal;font-weight:600}#kstat i{grid-column:1/-1;position:relative;height:6px;margin-top:3px;background:rgba(255,246,230,.18)}#kstat i b,#kstat i u{position:absolute;top:0;height:100%;background:var(--ink);transition:width .25s,left .25s}#kstat p{margin:4px 0}
+#kstat em.up{color:#8fe388}#kstat em.dn{color:#ff9a80}#kstat i u.up{background:#6fd067}#kstat i u.dn{background:#ff7a5a}
+#kbot{position:absolute;left:0;right:0;bottom:0;padding:26px calc(var(--g) + env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) calc(var(--g) + env(safe-area-inset-left));background:linear-gradient(0deg,rgba(24,17,19,.88) 35%,rgba(24,17,19,0));text-align:center;pointer-events:none}#kbot button{pointer-events:auto}
+#ktabs{display:flex;justify-content:center;gap:6px;margin-bottom:10px}#ktabs button{padding:0 18px;background:rgba(255,246,230,.13)}
+#kopts{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;pointer-events:auto;justify-content:safe center}#kopts::-webkit-scrollbar{display:none}
+#kopts button{flex:0 0 auto;min-width:158px;min-height:64px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2;background:rgba(58,46,47,.92)}#kopts small{display:block;font-weight:400;font-size:14px;opacity:.85}#kopts .on{background:var(--hot);color:#2a1c1f}#kopts :disabled{opacity:.45;cursor:default}#kopts s{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,246,230,.5)}
+#khint{margin:9px 0 0;font-size:14px;opacity:.75}
+#kdots{position:absolute;inset:0;pointer-events:none;overflow:hidden}#kdots button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;background:none;pointer-events:auto}#kdots i{position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);background:rgba(24,17,19,.7);box-shadow:0 0 6px rgba(0,0,0,.6)}#kdots .on i{background:var(--hot);border-color:#2a1c1f;box-shadow:0 0 0 2px var(--hot)}#kdots span{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:2px 8px;border-radius:3px;background:rgba(24,17,19,.72)}#kdots [data-c=g] span{bottom:auto;top:34px}
+@media(max-height:520px){#kstat{top:92px;width:170px;font-size:13px}#kstat div{margin-bottom:5px}#kstat p{margin:1px 0}#kguns{margin-top:5px}#kguns button,#ktabs button{min-height:36px;font-size:15px}#kopts button{min-height:50px;min-width:132px;padding:5px 12px;font-size:15px}#kopts small{font-size:13px}#kdone{min-height:44px}#kbot{padding-top:12px}#ktabs{margin-bottom:6px}#khint{display:none}#kname{font-size:22px}}
+@media(max-width:640px) and (min-height:521px){#kopts{justify-content:flex-start}#kstat{top:128px;width:min(210px,56vw);font-size:14px}#ktabs{gap:4px}#ktabs button{padding:0 10px;font-size:15px;flex:1}#kdots span{display:none}}
+/*kit end*/
 </style>
 </head>
 <body>
@@ -146,6 +165,11 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
     <div><button type="button" id="padreset">Сбросить</button><button type="button" id="padok">Готово</button></div>
   </div>
 </div>
+<div id="kit" hidden><div id="kview" aria-hidden="true"></div>
+  <div id="ktop"><div><h2 id="kname"></h2><div id="kguns"></div></div><button type="button" id="kdone">Готово</button></div>
+  <div id="kstat" aria-live="polite"></div><div id="kdots"></div>
+  <div id="kbot"><div id="ktabs" role="tablist"></div><div id="kopts"></div><p id="khint">Крутите оружие мышью или пальцем, колёсиком или двумя пальцами приближайте</p></div>
+</div><!--kit-->
 <div id="menu"><div id="card">
   <h1 id="ttl">Рубеж</h1>
   <p id="sub">Пьемонт 70×70 км: настоящие города и 326 тысяч домов, две армии в разных углах, фронт 120×120 км с метро, посёлками и аэродромами, зимний город, поля с деревнями, пустыня и степь. Два отряда, танки, броневики, бронеавтомобили, грузовики, вертолёты и самолёты. Захватывайте и держите флаги, пока у противника не кончатся подкрепления.</p>
@@ -176,8 +200,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
   <h2>Команда</h2><div class="row" id="team" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Класс</h2><div class="row" id="cls" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
   <h2>Оружие</h2><div class="row" id="prim" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-  <h2>Обвесы</h2><div id="att"></div>
-  <h2>Краска оружия</h2><div class="row" id="paint" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <button type="button" id="kitbtn">Кастомизация</button>
   <h2>Точка высадки</h2><div class="row" id="spawn"></div>
   
   <h2>Вид от первого лица</h2><div class="row" id="camera" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
