@@ -120,7 +120,7 @@ label{display:flex;align-items:center;gap:10px;margin-top:8px}label span{width:1
 @media(max-width:640px) and (min-height:521px){#kopts{justify-content:flex-start}#kstat{top:128px;width:min(210px,56vw);font-size:14px}#ktabs{gap:4px}#ktabs button{padding:0 10px;font-size:15px;flex:1}#kdots span{display:none}}
 /*kit end*/
 /*hangar*/
-#hgfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#hgfade.in{animation:hgf .9s ease-out both}@keyframes hgf{0%,35%{opacity:1}100%{opacity:0}}
+#hgfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#hgfade.hold{opacity:1}#hgfade.in{animation:hgf .9s ease-out both}@keyframes hgf{0%,35%{opacity:1}100%{opacity:0}}
 #hgname{position:fixed;right:clamp(16px,4vw,64px);bottom:clamp(20px,7vh,72px);max-width:min(440px,80vw);text-align:right;pointer-events:none;opacity:0;text-shadow:0 2px 12px rgba(0,0,0,.8)}.hgon #hgname.go{animation:hgn .7s cubic-bezier(.2,.8,.2,1) both}#hgname b{display:block;font:400 clamp(32px,4.2vw,72px)/1 'Russo One',sans-serif;letter-spacing:.01em}#hgname span{display:block;margin-top:8px;font-size:clamp(17px,1.7vw,24px);color:var(--hot);font-weight:600}#hgname small{display:block;margin-top:4px;font-size:15px;opacity:.85}
 @keyframes hgn{0%{opacity:0;transform:translateX(60px)}100%{opacity:1;transform:none}}
 body:not(.hgon) #hgname,.kiton #hgname{display:none}.hgon #hud{opacity:0}
